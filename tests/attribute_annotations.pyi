@@ -28,7 +28,7 @@ field82: float = -98.43
 field83 = -42j  # Y052 Need type annotation for "field83"
 field84 = 5 + 42j  # Y052 Need type annotation for "field84"
 field85 = -5 - 42j  # Y052 Need type annotation for "field85"
-field9 = None  # Y026 Use typing_extensions.TypeAlias for type aliases, e.g. "field9: TypeAlias = None"
+field9 = None  # Y026 Use typing.TypeAlias for type aliases, e.g. "field9: TypeAlias = None"
 Field95: TypeAlias = None
 Field96: TypeAlias = int | None
 Field97: TypeAlias = None | typing.SupportsInt | builtins.str | float | bool
@@ -49,7 +49,7 @@ field13: Final = b"foo"
 field14: Final = True
 field15: _Final = True
 field16: typing.Final = "foo"
-field17: typing_extensions.Final = "foo"
+field17: typing_extensions.Final = "foo"  # Y023 Use "typing.Final" instead of "typing_extensions.Final"
 field18: Final = -24j
 field181: Final = field18
 field182: Final = os.pathsep
@@ -96,7 +96,7 @@ class Foo:
     field12: Final = True
     field13: _Final = True
     field14: typing.Final = "foo"
-    field15: typing_extensions.Final = "foo"
+    field15: typing_extensions.Final = "foo"  # Y023 Use "typing.Final" instead of "typing_extensions.Final"
     # Standalone strings used to cause issues
     field16 = "x"  # Y052 Need type annotation for "field16"
     if sys.platform == "linux":
@@ -146,3 +146,8 @@ class Enum6(ReprEnum):
 
 class Enum7(enum.Enum):
     FOO = "foo"
+
+class SpecialEnum(enum.Enum): ...
+
+class SubclassOfSpecialEnum(SpecialEnum):
+    STILL_OKAY = "foo"

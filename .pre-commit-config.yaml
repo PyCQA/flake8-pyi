@@ -1,23 +1,37 @@
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks
-    rev: v4.4.0  # must match pyproject.toml
+    rev: v6.0.0  # must match pyproject.toml
     hooks:
       - id: trailing-whitespace
       - id: end-of-file-fixer
       - id: check-yaml
       - id: check-toml
       - id: check-merge-conflict
+      - id: check-case-conflict
       - id: mixed-line-ending
-  - repo: https://github.com/psf/black
-    rev: 23.3.0 # must match pyproject.toml
+      - id: name-tests-test
+        args: [--pytest-test-first]
+  - repo: https://github.com/psf/black-pre-commit-mirror
+    rev: 26.10.0 # must match pyproject.toml
     hooks:
       - id: black
-        language_version: python3.8
   - repo: https://github.com/pycqa/isort
-    rev: 5.12.0 # must match pyproject.toml
+    rev: 9.0.2 # must match pyproject.toml
     hooks:
       - id: isort
         name: isort (python)
+  - repo: https://github.com/abravalheri/validate-pyproject
+    rev: '0.26'
+    hooks:
+      - id: validate-pyproject
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: 0.38.2
+    hooks:
+      - id: check-github-workflows
+  - repo: https://github.com/rhysd/actionlint
+    rev: v1.7.12
+    hooks:
+      - id: actionlint
 
 ci:
   autofix_commit_msg: "[pre-commit.ci] auto fixes from pre-commit.com hooks"

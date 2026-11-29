@@ -7,8 +7,9 @@ end will be warmly received.
 
 ## Guide to the codebase
 
-The plugin consists of a single file: `pyi.py`. Tests are run using `pytest`, and can be
-found in the `tests` folder.
+The plugin consists of a single package: `flake8_pyi`. Most of the logic lives in the
+`flake8_pyi/visitor.py` file. Tests are run using `pytest`, and can be found in the `tests`
+folder.
 
 PRs that make user-visible changes should generally add a short description of the change
 to the `CHANGELOG.md` file in the repository root.
@@ -25,12 +26,12 @@ however, we advise setting up a virtual environment first:
 
     $ python3 -m venv env
     $ source env/bin/activate
-    $ pip install -e .[dev]
+    $ pip install -e . --group=dev
 
 To format your code with `isort` and `black`, run:
 
-    $ isort pyi.py
-    $ black pyi.py
+    $ isort flake8_pyi
+    $ black flake8_pyi
 
 If you want, you can also run locally the commands that GitHub Actions runs.
 Look in `.github/workflows/` to find the commands.
@@ -51,8 +52,7 @@ release in January 2022 should be called 22.1.0, followed by 22.1.1.
 
 Releasing a new version is easy:
 
-- Make a PR that updates the version header in `CHANGELOG.md`
-  and the `__version__` attribute in `pyi.py`.
+- Make a PR that updates the version header in `CHANGELOG.md`.
 - Merge the PR and wait for tests to complete.
 - Draft a release using the GitHub UI. The tag name should be
   identical to the version (e.g., `22.1.0`) and the release notes
