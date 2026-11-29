@@ -8,7 +8,9 @@ flake8-pyi uses Calendar Versioning (CalVer).
 
 * In multiline import statements, import-related error codes such as Y022 and
   Y037 are now emitted on the line of the specific import that is disallowed,
-  rather than the first line of the import statement.
+  rather than the first line of the import statement. For example, to keep
+  suppressing Y022, move `# noqa: Y022` from the opening `from typing import (`
+  line to the line of each imported name you want to exempt.
 
 ### New Error Codes
 
