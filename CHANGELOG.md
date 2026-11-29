@@ -27,6 +27,7 @@ flake8-pyi uses Calendar Versioning (CalVer).
 
 * Support Python 3.15.
 * Y026: Recommend to use `typing.TypeAlias` instead of `typing_extensions.TypeAlias`.
+* Y057: Import warnings now point to the specific imported name in multiline imports.
 
 ## 26.5.0
 
