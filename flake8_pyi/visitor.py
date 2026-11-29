@@ -769,18 +769,25 @@ def _is_valid_default_value_without_annotation(node: ast.expr) -> bool:
             return _is_valid_pep_604_union(node)
 
 
-def _check_import_or_attribute(
-    node: ast.Attribute | ast.ImportFrom, module_name: str, object_name: str
-) -> str | None:
-    """If `node` represents a bad import, return the approriate error message.
+def _check_for_ByteString(module_name: str, object_name: str) -> str | None:
+    """If the import or attribute is a deprecated `ByteString`, return the Y057 message.
+
+    Else, return None.
+    """
+    if f"{module_name}.{object_name}" in {
+        "typing.ByteString",
+        "collections.abc.ByteString",
+    }:
+        return errors.Y057.format(module=module_name)
+    return None
+
+
+def _check_import_or_attribute(module_name: str, object_name: str) -> str | None:
+    """If the import or attribute is bad, return the appropriate error message.
 
     Else, return None.
     """
     fullname = f"{module_name}.{object_name}"
-
-    # Y057 errors
-    if fullname in {"typing.ByteString", "collections.abc.ByteString"}:
-        return errors.Y057.format(module=module_name)
 
     # Y024 errors
     if fullname == "collections.namedtuple":
@@ -909,9 +916,10 @@ class PyiVisitor(ast.NodeVisitor):
 
     def visit_Attribute(self, node: ast.Attribute) -> None:
         self.generic_visit(node)
-        if error_msg := _check_import_or_attribute(
-            node=node, module_name=ast.unparse(node.value), object_name=node.attr
-        ):
+        module_name = ast.unparse(node.value)
+        if error_msg := _check_for_ByteString(module_name, node.attr):
+            self.error(node, error_msg)
+        if error_msg := _check_import_or_attribute(module_name, node.attr):
             self.error(node, error_msg)
 
     def visit_ImportFrom(self, node: ast.ImportFrom) -> None:
@@ -936,8 +944,10 @@ class PyiVisitor(ast.NodeVisitor):
             self.error(node, errors.Y025)
 
         for object_name, alias in imported_names.items():
-            if error_msg := _check_import_or_attribute(node, module_name, object_name):
+            if error_msg := _check_for_ByteString(module_name, object_name):
                 self.error(alias, error_msg)
+            if error_msg := _check_import_or_attribute(module_name, object_name):
+                self.error(node, error_msg)
 
         if module_name in _TYPING_MODULES and "AbstractSet" in imported_names:
             self.error(node, errors.Y038.format(module=module_name))
