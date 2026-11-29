@@ -935,9 +935,9 @@ class PyiVisitor(ast.NodeVisitor):
         ):
             self.error(node, errors.Y025)
 
-        for object_name in imported_names:
+        for object_name, alias in imported_names.items():
             if error_msg := _check_import_or_attribute(node, module_name, object_name):
-                self.error(object_name, error_msg)
+                self.error(alias, error_msg)
 
         if module_name in _TYPING_MODULES and "AbstractSet" in imported_names:
             self.error(node, errors.Y038.format(module=module_name))
