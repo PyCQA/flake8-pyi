@@ -2,14 +2,18 @@
 import builtins
 import typing
 from typing import (
-    Literal,
     Type,  # Y022 Use "type[MyClass]" instead of "typing.Type[MyClass]" (PEP 585 syntax)
+)
+from typing import (
+    Literal,
     Union,
 )
 
 import typing_extensions
 from typing_extensions import (
     Type as Type_,  # Y022 Use "type[MyClass]" instead of "typing_extensions.Type[MyClass]" (PEP 585 syntax)
+)
+from typing_extensions import (
     TypeAlias,
 )
 

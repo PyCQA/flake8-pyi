@@ -4,6 +4,12 @@ flake8-pyi uses Calendar Versioning (CalVer).
 
 ## Unreleased
 
+### Breaking changes
+
+* In multiline import statements, import-related error codes such as Y022 and
+  Y037 are now emitted on the line of the specific import that is disallowed,
+  rather than the first line of the import statement.
+
 ### New Error Codes
 
 * Y069: Flags imports of `typing.NoReturn` and `typing_extensions.NoReturn`
@@ -27,9 +33,6 @@ flake8-pyi uses Calendar Versioning (CalVer).
 
 * Support Python 3.15.
 * Y026: Recommend to use `typing.TypeAlias` instead of `typing_extensions.TypeAlias`.
-* In multiline import statements, import-related error codes such as Y022 and
-  Y037 are now emitted on the line of the specific import that is disallowed,
-  rather than the first line of the import statement.
 
 ## 26.5.0
 
