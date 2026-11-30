@@ -53,7 +53,7 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "black==26.10.0",           # Must match .pre-commit-config.yaml
+    "black==26.10.1",           # Must match .pre-commit-config.yaml
     "flake8-bugbear==24.12.12",
     "flake8-noqa==1.4.0",
     "isort==9.0.2",             # Must match .pre-commit-config.yaml
