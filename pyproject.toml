@@ -59,7 +59,7 @@ dev = [
     "isort==9.0.2",             # Must match .pre-commit-config.yaml
     "mypy==1.15.0",
     "pre-commit-hooks==6.0.0",  # Must match .pre-commit-config.yaml
-    "pytest==8.3.5",
+    "pytest==9.0.3",
     "pytest-xdist==3.6.1",
     "types-pyflakes<4",
 ]
