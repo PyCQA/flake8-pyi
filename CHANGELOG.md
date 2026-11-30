@@ -4,10 +4,37 @@ flake8-pyi uses Calendar Versioning (CalVer).
 
 ## Unreleased
 
+### Breaking changes
+
+* In multiline import statements, import-related error codes such as Y022 and
+  Y037 are now emitted on the line of the specific import that is disallowed,
+  rather than the first line of the import statement. For example, to keep
+  suppressing Y022, move `# noqa: Y022` from the opening `from typing import (`
+  line to the line of each imported name you want to exempt.
+
+### New Error Codes
+
+* Y069: Flags imports of `typing.NoReturn` and `typing_extensions.NoReturn`
+  as they are now unconditionally deprecated.
+
+### Removed Error Codes
+
+* Y050: Old error code that flagged `typing.NoReturn` and
+  `typing_extensions.NoReturn` in argument positions only.
+* Y041: Removed Y041. The rule no longer reports numeric unions as redundant.
+
+### Bugfixes
+
+* Y002 no longer flags nested `and`/`or` combinations of `sys.version_info` and
+  `sys.platform` checks, e.g.
+  `if sys.version_info >= (3, 15) and (sys.platform == "win32" or sys.platform == "linux")`.
+* Y051 now also flags negative integer literals that are redundant in a union
+  with `int`, e.g. `int | Literal[-1]`.
+
 ### Other changes
 
 * Support Python 3.15.
-* Recommend to use `typing.TypeAlias` instead of `typing_extensions.TypeAlias`.
+* Y026: Recommend to use `typing.TypeAlias` instead of `typing_extensions.TypeAlias`.
 
 ## 26.5.0
 
