@@ -53,12 +53,12 @@ dependencies = [
 
 [dependency-groups]
 dev = [
-    "black==25.12.0",            # Must match .pre-commit-config.yaml
+    "black==26.10.0",           # Must match .pre-commit-config.yaml
     "flake8-bugbear==24.12.12",
     "flake8-noqa==1.4.0",
-    "isort==7.0.0",             # Must match .pre-commit-config.yaml
+    "isort==9.0.2",             # Must match .pre-commit-config.yaml
     "mypy==1.15.0",
-    "pre-commit-hooks==5.0.0",  # Must match .pre-commit-config.yaml
+    "pre-commit-hooks==6.0.0",  # Must match .pre-commit-config.yaml
     "pytest==8.3.5",
     "pytest-xdist==3.6.1",
     "types-pyflakes<4",
