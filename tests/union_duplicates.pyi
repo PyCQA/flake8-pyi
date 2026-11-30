@@ -1,15 +1,19 @@
 # flags: --extend-ignore=Y037
 import builtins
 import typing
-from typing import (  # Y022 Use "type[MyClass]" instead of "typing.Type[MyClass]" (PEP 585 syntax)
+from typing import (
+    Type,  # Y022 Use "type[MyClass]" instead of "typing.Type[MyClass]" (PEP 585 syntax)
+)
+from typing import (
     Literal,
-    Type,
     Union,
 )
 
 import typing_extensions
-from typing_extensions import (  # Y022 Use "type[MyClass]" instead of "typing_extensions.Type[MyClass]" (PEP 585 syntax)
-    Type as Type_,
+from typing_extensions import (
+    Type as Type_,  # Y022 Use "type[MyClass]" instead of "typing_extensions.Type[MyClass]" (PEP 585 syntax)
+)
+from typing_extensions import (
     TypeAlias,
 )
 

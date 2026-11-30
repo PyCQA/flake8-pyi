@@ -770,7 +770,7 @@ def _is_valid_default_value_without_annotation(node: ast.expr) -> bool:
 
 
 def _check_import_or_attribute(
-    node: ast.Attribute | ast.ImportFrom, module_name: str, object_name: str
+    node: ast.Attribute | ast.alias, module_name: str, object_name: str
 ) -> str | None:
     """If `node` represents a bad import, return the approriate error message.
 
@@ -925,7 +925,7 @@ class PyiVisitor(ast.NodeVisitor):
 
         if module_name == "__future__":
             if "annotations" in imported_names:
-                self.error(node, errors.Y044)
+                self.error(imported_names["annotations"], errors.Y044)
             return
 
         if (
@@ -933,14 +933,16 @@ class PyiVisitor(ast.NodeVisitor):
             and "Set" in imported_names
             and imported_names["Set"].asname != "AbstractSet"
         ):
-            self.error(node, errors.Y025)
+            self.error(imported_names["Set"], errors.Y025)
 
-        for object_name in imported_names:
-            if error_msg := _check_import_or_attribute(node, module_name, object_name):
-                self.error(node, error_msg)
+        for object_name, alias in imported_names.items():
+            if error_msg := _check_import_or_attribute(alias, module_name, object_name):
+                self.error(alias, error_msg)
 
         if module_name in _TYPING_MODULES and "AbstractSet" in imported_names:
-            self.error(node, errors.Y038.format(module=module_name))
+            self.error(
+                imported_names["AbstractSet"], errors.Y038.format(module=module_name)
+            )
 
     def _check_for_typevarlike_assignments(
         self, node: ast.Assign, function: ast.expr, object_name: str
