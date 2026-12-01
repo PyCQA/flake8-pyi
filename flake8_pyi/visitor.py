@@ -1330,6 +1330,20 @@ class PyiVisitor(ast.NodeVisitor):
         members.append(current)
         members.reverse()
 
+        names = [member.id for member in members if isinstance(member, ast.Name)]
+        if len(names) == len(members) == 3:
+            name_set = set(names)
+            if name_set == {"complex", "float", "int"} and names != [
+                "complex",
+                "float",
+                "int",
+            ]:
+                self.error(node, errors.Y070.format(order="complex | float | int"))
+            elif {"float", "int"} < name_set and names.index("float") > names.index(
+                "int"
+            ):
+                self.error(node, errors.Y070.format(order="float | int"))
+
         # Do not call generic_visit(node),
         # that would call this method again unnecessarily
         for member in members:
