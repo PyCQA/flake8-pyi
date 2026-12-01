@@ -16,6 +16,10 @@ flake8-pyi uses Calendar Versioning (CalVer).
 
 * Y069: Flags imports of `typing.NoReturn` and `typing_extensions.NoReturn`
   as they are now unconditionally deprecated.
+* Y070: Enforces that unions of the numeric types `complex`, `float` and `int`
+  are written in the order `complex | float | int`, from widest to narrowest.
+  When `float` and `int` are combined with another type, `float` must come
+  before `int`.
 
 ### Removed Error Codes
 

@@ -245,7 +245,7 @@ def _get_name_of_class_if_from_modules(
     """
     If `classnode` is an `ast.Name`, return `classnode.id`.
 
-    If it's an `ast.Attribute`,check that the part before the dot
+    If it's an `ast.Attribute`, check that the part before the dot
     is a module in `modules`.
     If it is, return the part after the dot; if it isn't, return `None`.
 
@@ -535,6 +535,19 @@ def _analyse_union(members: Sequence[ast.expr]) -> UnionAnalysis:
         multiple_type_subscripts_in_union=len(type_subscripts_in_union) >= 2,
         combined_type_subscripts=type_subscripts_in_union,
     )
+
+
+# Y070: unions of the numeric types must be ordered from widest to narrowest.
+_NUMERIC_ORDER = ("complex", "float", "int")
+
+
+def _numeric_union_members(members: Sequence[ast.expr]) -> list[str]:
+    names: list[str] = []
+    for member in members:
+        name = _get_name_of_class_if_from_modules(member, modules={"builtins"})
+        if name is not None and name in _NUMERIC_ORDER:
+            names.append(name)
+    return names
 
 
 class TypingLiteralAnalysis(NamedTuple):
@@ -1329,6 +1342,14 @@ class PyiVisitor(ast.NodeVisitor):
 
         members.append(current)
         members.reverse()
+
+        names = _numeric_union_members(members)
+
+        if len(set(names)) == len(names):
+            present = set(names)
+            expected_order = [name for name in _NUMERIC_ORDER if name in present]
+            if len(expected_order) > 1 and names != expected_order:
+                self.error(node, errors.Y070.format(order=" | ".join(expected_order)))
 
         # Do not call generic_visit(node),
         # that would call this method again unnecessarily
