@@ -159,7 +159,6 @@ def _is_name(node: ast.AST | None, name: str) -> bool:
 
 _TYPING_MODULES = frozenset({"typing", "typing_extensions"})
 _TYPING_OR_COLLECTIONS_ABC = _TYPING_MODULES | {"collections.abc"}
-_BUILTIN_TYPES = frozenset({"bool", "bytes", "complex", "float", "int", "str"})
 
 
 def _is_object(node: ast.AST | None, name: str, *, from_: Container[str]) -> bool:
@@ -1166,7 +1165,7 @@ class PyiVisitor(ast.NodeVisitor):
             isinstance(node_annotation, ast.Name)
             and node_annotation.id == "Final"
             and isinstance(node_value, ast.Constant)
-            and node_value.value == Ellipsis
+            and node_value.value is Ellipsis
         ):
             self.error(node, errors.Y071)
 
@@ -1175,10 +1174,6 @@ class PyiVisitor(ast.NodeVisitor):
             and isinstance(node_annotation.value, ast.Name)
             and node_annotation.value.id == "Final"
             and node_value is not None
-            and _get_name_of_class_if_from_modules(
-                node_annotation.slice, modules={"builtins"}
-            )
-            in _BUILTIN_TYPES
         ):
             self.error(node, errors.Y071)
 

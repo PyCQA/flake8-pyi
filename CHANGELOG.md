@@ -20,12 +20,11 @@ flake8-pyi uses Calendar Versioning (CalVer).
   are written in the order `complex | float | int`, from widest to narrowest.
   When `float` and `int` are combined with another type, `float` must come
   before `int`.
-* Y071: Don't specify a builtin type when giving a default value in a `Final`
-  annotation, since the type is inferred from the value. For example,
-  `x: Final[int] = 42` should be written as `x: Final = 42`. Only builtin
-  types (`bool`, `bytes`, `complex`, `float`, `int`, `str`) are flagged;
-  user-defined types are not checked. Redundant ellipsis defaults such as
-  `x: Final[int] = ...` are also flagged; write `x: Final` instead.
+* Y071: Don't specify a type when giving a default value in a `Final`
+  annotation. For example, `x: Final[int] = 42` should be written as
+  `x: Final = 42`. This applies to any type, including user-defined ones.
+  A redundant ellipsis default such as `x: Final = ...` or `x: Final[T] = ...` should be written
+  as `x: Final` instead.
 
 ### Removed Error Codes
 
