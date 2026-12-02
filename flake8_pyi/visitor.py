@@ -785,7 +785,7 @@ def _is_valid_default_value_without_annotation(node: ast.expr) -> bool:
 def _check_import_or_attribute(
     node: ast.Attribute | ast.alias, module_name: str, object_name: str
 ) -> str | None:
-    """If `node` represents a bad import, return the approriate error message.
+    """If `node` represents a bad import, return the appropriate error message.
 
     Else, return None.
     """
