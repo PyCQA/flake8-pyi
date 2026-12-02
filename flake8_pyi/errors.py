@@ -122,6 +122,7 @@ Y067 = 'Y067 Use "=None" instead of "Incomplete | None = None"'
 Y068 = 'Y068 Do not use "@override" in stub files.'
 Y069 = 'Y069 Use "typing_extensions.Never" instead of "{module}.NoReturn"'
 Y070 = "Y070 Enforce order of {order}"
+Y071 = "Y071 Don't specify type when giving default"
 
 Y090 = (
     'Y090 "{original}" means '

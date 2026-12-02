@@ -1161,6 +1161,26 @@ class PyiVisitor(ast.NodeVisitor):
         node_target = node.target
         node_value = node.value
 
+        if (
+            isinstance(node_annotation, ast.Name)
+            and node_annotation.id == "Final"
+            and isinstance(node_value, ast.Constant)
+            and node_value.value == Ellipsis
+        ):
+            # x: Final = ...
+            self.error(node, errors.Y071)
+
+        elif (
+            isinstance(node_annotation, ast.Subscript)
+            and isinstance(node_annotation.value, ast.Name)
+            and isinstance(node_annotation.slice, ast.Name)
+            and node_annotation.value.id == "Final"
+            and node_annotation.slice.id == "int"
+            and node_value is not None
+        ):
+            # x: Final[int] = 42 and x: Final[int] = ...
+            self.error(node, errors.Y071)
+
         is_special_assignment = isinstance(
             node_target, ast.Name
         ) and _is_assignment_which_must_have_a_value(

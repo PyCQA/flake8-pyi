@@ -55,6 +55,12 @@ field181: Final = field18
 field182: Final = os.pathsep
 field183: Final = None
 
+x: Final = 42
+x: Final[int]
+x: Final[int] = 42  # Y071 Don't specify type when giving default
+x: Final = ...  # Y071 Don't specify type when giving default
+x: Final[int] = ...  # Y071 Don't specify type when giving default
+
 # We *should* emit Y015 for more complex default values
 field221: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]  # Y015 Only simple default values are allowed for assignments
 field222: list[int] = [100000000000000000000000000000]  # Y054 Numeric literals with a string representation >10 characters long are not permitted
