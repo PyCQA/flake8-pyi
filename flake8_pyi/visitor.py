@@ -159,6 +159,7 @@ def _is_name(node: ast.AST | None, name: str) -> bool:
 
 _TYPING_MODULES = frozenset({"typing", "typing_extensions"})
 _TYPING_OR_COLLECTIONS_ABC = _TYPING_MODULES | {"collections.abc"}
+_BUILTIN_TYPES = frozenset({"bool", "bytes", "complex", "float", "int", "str"})
 
 
 def _is_object(node: ast.AST | None, name: str, *, from_: Container[str]) -> bool:
@@ -1167,18 +1168,18 @@ class PyiVisitor(ast.NodeVisitor):
             and isinstance(node_value, ast.Constant)
             and node_value.value == Ellipsis
         ):
-            # x: Final = ...
             self.error(node, errors.Y071)
 
         elif (
             isinstance(node_annotation, ast.Subscript)
             and isinstance(node_annotation.value, ast.Name)
-            and isinstance(node_annotation.slice, ast.Name)
             and node_annotation.value.id == "Final"
-            and node_annotation.slice.id == "int"
             and node_value is not None
+            and _get_name_of_class_if_from_modules(
+                node_annotation.slice, modules={"builtins"}
+            )
+            in _BUILTIN_TYPES
         ):
-            # x: Final[int] = 42 and x: Final[int] = ...
             self.error(node, errors.Y071)
 
         is_special_assignment = isinstance(

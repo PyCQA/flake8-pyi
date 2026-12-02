@@ -60,6 +60,15 @@ x: Final[int]
 x: Final[int] = 42  # Y071 Don't specify type when giving default
 x: Final = ...  # Y071 Don't specify type when giving default
 x: Final[int] = ...  # Y071 Don't specify type when giving default
+x: Final[str] = ...  # Y071 Don't specify type when giving default
+x: Final[str] = '42'  # Y071 Don't specify type when giving default
+y1: Final[bool] = True  # Y071 Don't specify type when giving default
+y2: Final[bytes] = b"foo"  # Y071 Don't specify type when giving default
+y3: Final[float] = 1.5  # Y071 Don't specify type when giving default
+y4: Final[complex] = 1j  # Y071 Don't specify type when giving default
+y5: Final[builtins.int] = 42  # Y071 Don't specify type when giving default
+# Not flagged: user-defined types are not checked
+y6: Final[Enum] = ...
 
 # We *should* emit Y015 for more complex default values
 field221: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]  # Y015 Only simple default values are allowed for assignments
