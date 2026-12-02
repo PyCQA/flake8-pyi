@@ -46,7 +46,7 @@ def test_pyi_file(path: str) -> None:
     # Silence DeprecationWarnings from our dependencies (pyflakes, flake8-bugbear, etc.)
     #
     # For DeprecationWarnings coming from flake8-pyi itself,
-    # print the first occurence of each warning to stderr.
+    # print the first occurrence of each warning to stderr.
     # This will fail CI the same as `-Werror:::flake8_pyi`,
     # but the test failure report that pytest gives is much easier to read
     # if we use `-Wdefault:::flake8_pyi`
