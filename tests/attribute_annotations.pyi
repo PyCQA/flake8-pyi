@@ -55,6 +55,26 @@ field181: Final = field18
 field182: Final = os.pathsep
 field183: Final = None
 
+x: Final = 42
+x: Final[int]
+x: Final[int] = 42  # Y071 Use "Final" instead of "Final[int]" when a value is given
+x: Final = ...  # Y071 Don't use "..." as a value for "Final"
+x: Final[int] = ...  # Y071 Don't use "..." as a value for "Final"
+x: Final[str] = ...  # Y071 Don't use "..." as a value for "Final"
+x: Final[str] = '42'  # Y071 Use "Final" instead of "Final[str]" when a value is given
+y1: Final[bool] = True  # Y071 Use "Final" instead of "Final[bool]" when a value is given
+y2: Final[bytes] = b"foo"  # Y071 Use "Final" instead of "Final[bytes]" when a value is given
+y3: Final[float] = 1.5  # Y071 Use "Final" instead of "Final[float]" when a value is given
+y4: Final[complex] = 1j  # Y071 Use "Final" instead of "Final[complex]" when a value is given
+y5: Final[builtins.int] = 42  # Y071 Use "Final" instead of "Final[builtins.int]" when a value is given
+
+class OtherT(int):
+    ...
+
+y6: Final[OtherT] = ...  # Y071 Don't use "..." as a value for "Final"
+y7: Final[OtherT] = 5  # Y071 Use "Final" instead of "Final[OtherT]" when a value is given
+y8: Final[OtherT]
+
 # We *should* emit Y015 for more complex default values
 field221: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]  # Y015 Only simple default values are allowed for assignments
 field222: list[int] = [100000000000000000000000000000]  # Y054 Numeric literals with a string representation >10 characters long are not permitted

@@ -82,6 +82,7 @@ The following warnings are currently emitted by default:
 | <a id="Y068" href="#Y068">Y068</a> | Don't use `@override` in stub files. Problems with a function signature deviating from its superclass are inherited from the implementation, and other tools such as stubtest are better placed to recognize deviations between stubs and the implementation. | Understanding stubs
 | <a id="Y069" href="#Y069">Y069</a> | Prefer `typing_extensions.Never` over `typing.NoReturn`. | Style
 | <a id="Y070" href="#Y070">Y070</a> | Unions of the numeric types `complex`, `float` and `int` should be written in the order `complex \| float \| int`, from widest to narrowest. If `float` and `int` appear in a union together with some other type, `float` should come before `int`. | Style
+| <a id="Y071" href="#Y071">Y071</a> | Don't specify a type when giving a default value in a `Final` annotation. For example, use `x: Final = 42` instead of `x: Final[int] = 42`. This applies to any type, including user-defined ones. A redundant ellipsis default such as `x: Final = ...` or `x: Final[T] = ...` should be written as `x: Final` instead. | Style
 
 ## Warnings disabled by default
 
