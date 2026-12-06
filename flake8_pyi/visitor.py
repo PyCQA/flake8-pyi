@@ -1168,7 +1168,7 @@ class PyiVisitor(ast.NodeVisitor):
             and isinstance(node_annotation.slice, (ast.Name, ast.Attribute))
             and node_value is not None
             and isinstance(node_value, ast.Constant)
-            and not node_value.value is Ellipsis
+            and node_value.value is not Ellipsis
         ):
             self.error(node, errors.Y071.format(T=ast.unparse(node_annotation.slice)))
 
