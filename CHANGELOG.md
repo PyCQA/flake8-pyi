@@ -23,8 +23,6 @@ flake8-pyi uses Calendar Versioning (CalVer).
 * Y071: Don't specify a type when giving a default value in a `Final`
   annotation. For example, `x: Final[int] = 42` should be written as
   `x: Final = 42`. This applies to any type, including user-defined ones.
-  A redundant ellipsis default such as `x: Final = ...` or `x: Final[T] = ...` should be written
-  as `x: Final` instead.
 
 ### Removed Error Codes
 

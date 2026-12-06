@@ -58,9 +58,8 @@ field183: Final = None
 x: Final = 42
 x: Final[int]
 x: Final[int] = 42  # Y071 Use "Final" instead of "Final[int]" when a value is given
-x: Final = ...  # Y071 Don't use "..." as a value for "Final"
-x: Final[int] = ...  # Y071 Don't use "..." as a value for "Final"
-x: Final[str] = ...  # Y071 Don't use "..." as a value for "Final"
+x: Final = ...
+x: Final[int] = ...
 x: Final[str] = '42'  # Y071 Use "Final" instead of "Final[str]" when a value is given
 y1: Final[bool] = True  # Y071 Use "Final" instead of "Final[bool]" when a value is given
 y2: Final[bytes] = b"foo"  # Y071 Use "Final" instead of "Final[bytes]" when a value is given
@@ -71,7 +70,6 @@ y5: Final[builtins.int] = 42  # Y071 Use "Final" instead of "Final[builtins.int]
 class OtherT(int):
     ...
 
-y6: Final[OtherT] = ...  # Y071 Don't use "..." as a value for "Final"
 y7: Final[OtherT] = 5  # Y071 Use "Final" instead of "Final[OtherT]" when a value is given
 y8: Final[OtherT]
 
