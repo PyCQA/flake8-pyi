@@ -66,6 +66,7 @@ y2: Final[bytes] = b"foo"  # Y071 Use "Final" instead of "Final[bytes]" when a v
 y3: Final[float] = 1.5  # Y071 Use "Final" instead of "Final[float]" when a value is given
 y4: Final[complex] = 1j  # Y071 Use "Final" instead of "Final[complex]" when a value is given
 y5: Final[builtins.int] = 42  # Y071 Use "Final" instead of "Final[builtins.int]" when a value is given
+y6: Final[list[int]] = [1, 2, 3]  # Y071 Use "Final" instead of "Final[list[int]]" when a value is given
 
 class OtherT(int):
     ...
