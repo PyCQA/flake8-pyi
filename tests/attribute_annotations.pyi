@@ -58,8 +58,9 @@ field183: Final = None
 x: Final = 42
 x: Final[int]
 x: Final[int] = 42  # Y071 Use "Final" instead of "Final[int]" when a value is given
-x: Final = ...
-x: Final[int] = ...
+x: Final = ...  # Y072 Don't use "..." as a value for "Final"
+x: Final[int] = ...  # Y072 Don't use "..." as a value for "Final"
+xx: Final[list[str]] = ...  # Y072 Don't use "..." as a value for "Final"
 x: Final[str] = '42'  # Y071 Use "Final" instead of "Final[str]" when a value is given
 y1: Final[bool] = True  # Y071 Use "Final" instead of "Final[bool]" when a value is given
 y2: Final[bytes] = b"foo"  # Y071 Use "Final" instead of "Final[bytes]" when a value is given
