@@ -140,6 +140,13 @@ _BAD_TYPINGEXTENSIONS_Y023_IMPORTS = frozenset(
 )
 
 
+def _ast_node_for(string: str) -> ast.AST:
+    """Helper function for doctests."""
+    expr = ast.parse(string).body[0]
+    assert isinstance(expr, ast.Expr)
+    return expr.value
+
+
 def _is_name(node: ast.AST | None, name: str) -> bool:
     """Return True if `node` is an `ast.Name` node with id `name`.
 
