@@ -11,9 +11,6 @@ from flake8.options.manager import OptionManager
 
 from . import errors, visitor
 
-LOG = logging.getLogger("flake8.pyi")
-
-
 _TYPE_COMMENT_REGEX = re.compile(r"#\s*type:\s*(?!\s?ignore)([^#]+)(\s*#.*?)?$")
 
 
