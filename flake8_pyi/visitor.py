@@ -139,6 +139,7 @@ _BAD_TYPINGEXTENSIONS_Y023_IMPORTS = frozenset(
     }
 )
 
+
 def _is_name(node: ast.AST | None, name: str) -> bool:
     """Return True if `node` is an `ast.Name` node with id `name`.
 
