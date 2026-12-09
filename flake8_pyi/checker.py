@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import ast
-import logging
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
@@ -10,9 +9,6 @@ from typing import ClassVar
 from flake8.options.manager import OptionManager
 
 from . import errors, visitor
-
-LOG = logging.getLogger("flake8.pyi")
-
 
 _TYPE_COMMENT_REGEX = re.compile(r"#\s*type:\s*(?!\s?ignore)([^#]+)(\s*#.*?)?$")
 
