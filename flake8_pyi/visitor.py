@@ -20,7 +20,6 @@ from typing import (
     Protocol,
     TypeAlias,
     TypeGuard,
-    final,
 )
 
 from . import checker, errors
@@ -558,7 +557,6 @@ def _numeric_union_members(members: Sequence[ast.expr]) -> list[str]:
     return names
 
 
-@final
 class TypingLiteralAnalysis(NamedTuple):
     members_by_dump: defaultdict[str, list[ast.expr]]
     members_without_none: list[ast.expr]
