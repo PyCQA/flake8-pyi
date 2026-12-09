@@ -37,10 +37,7 @@ if sys.version_info >= (3, 12):
 else:
     _TypeAliasNodeType: TypeAlias = ast.AnnAssign
 
-_FunctionDefNodeType: TypeAlias = ast.FunctionDef | ast.AsyncFunctionDef
 
-
-@final
 class TypeVarInfo(NamedTuple):
     cls_name: str
     name: str
@@ -367,7 +364,7 @@ _INPLACE_BINOP_METHODS: Final = frozenset(
 
 
 def _has_bad_hardcoded_returns(
-    method: _FunctionDefNodeType, *, class_ctx: EnclosingClassContext
+    method: ast.FunctionDef | ast.AsyncFunctionDef, *, class_ctx: EnclosingClassContext
 ) -> bool:
     """Return `True` if `function` should be rewritten with `typing_extensions.Self`."""
     # PEP 673 forbids the use of `typing(_extensions).Self` in metaclasses.
@@ -426,7 +423,7 @@ def _has_bad_hardcoded_returns(
     return False
 
 
-def _unparse_func_node(node: _FunctionDefNodeType) -> str:
+def _unparse_func_node(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
     """Unparse a function node, and reformat it to fit on one line."""
     return re.sub(r"\s+", " ", ast.unparse(node))
 
@@ -1659,7 +1656,7 @@ class PyiVisitor(ast.NodeVisitor):
                     self.error(statement, errors.Y013)
 
     def _check_exit_method(  # noqa: C901
-        self, node: _FunctionDefNodeType, method_name: str
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef, method_name: str
     ) -> None:
         all_args = node.args
         non_kw_only_args = all_args.posonlyargs + all_args.args
@@ -1765,7 +1762,9 @@ class PyiVisitor(ast.NodeVisitor):
             else:
                 error_for_bad_annotation(arg3_annotation, arg_number=3)
 
-    def _Y034_error(self, node: _FunctionDefNodeType, cls_name: str) -> None:
+    def _Y034_error(
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef, cls_name: str
+    ) -> None:
         method_name = node.name
         copied_node = deepcopy(node)
         copied_node.decorator_list.clear()
@@ -1904,7 +1903,9 @@ class PyiVisitor(ast.NodeVisitor):
                 self._check_exit_method(node=node, method_name=method_name)
         self._visit_function(node)
 
-    def _Y019_error(self, node: _FunctionDefNodeType, typevar_name: str) -> None:
+    def _Y019_error(
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef, typevar_name: str
+    ) -> None:
         cleaned_method = deepcopy(node)
         cleaned_method.decorator_list.clear()
         if sys.version_info >= (3, 12):
@@ -1923,7 +1924,7 @@ class PyiVisitor(ast.NodeVisitor):
 
     @staticmethod
     def _is_likely_private_typevar(
-        method: _FunctionDefNodeType, tvar_name: str
+        method: ast.FunctionDef | ast.AsyncFunctionDef, tvar_name: str
     ) -> bool:
         if tvar_name.startswith("_"):
             return True
@@ -1937,7 +1938,7 @@ class PyiVisitor(ast.NodeVisitor):
     def _check_instance_method_for_bad_typevars(
         self,
         *,
-        method: _FunctionDefNodeType,
+        method: ast.FunctionDef | ast.AsyncFunctionDef,
         first_arg_annotation: ast.Name | ast.Subscript,
         return_annotation: ast.Name,
     ) -> None:
@@ -1955,7 +1956,7 @@ class PyiVisitor(ast.NodeVisitor):
     def _check_class_method_for_bad_typevars(
         self,
         *,
-        method: _FunctionDefNodeType,
+        method: ast.FunctionDef | ast.AsyncFunctionDef,
         first_arg_annotation: ast.Name | ast.Subscript,
         return_annotation: ast.Name,
     ) -> None:
@@ -1979,7 +1980,9 @@ class PyiVisitor(ast.NodeVisitor):
             self._Y019_error(method, cls_typevar)
 
     def check_self_typevars(
-        self, node: _FunctionDefNodeType, decorator_names: Container[str]
+        self,
+        node: ast.FunctionDef | ast.AsyncFunctionDef,
+        decorator_names: Container[str],
     ) -> None:
         pos_or_keyword_args = node.args.posonlyargs + node.args.args
 
@@ -2010,7 +2013,9 @@ class PyiVisitor(ast.NodeVisitor):
             )
 
     def check_protocol_param_kinds(
-        self, node: _FunctionDefNodeType, decorator_names: Container[str]
+        self,
+        node: ast.FunctionDef | ast.AsyncFunctionDef,
+        decorator_names: Container[str],
     ) -> None:
         if "staticmethod" in decorator_names:
             relevant_params = node.args.args
@@ -2023,7 +2028,7 @@ class PyiVisitor(ast.NodeVisitor):
                 pos_or_kw, errors.Y091.format(arg=pos_or_kw.arg, method=node.name)
             )
 
-    def check_for_override(self, node: _FunctionDefNodeType) -> None:
+    def check_for_override(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         for deco in node.decorator_list:
             if _is_override(deco):
                 self.error(deco, errors.Y068)
@@ -2035,7 +2040,7 @@ class PyiVisitor(ast.NodeVisitor):
         return name.startswith("__") and len(name) >= 3 and not name.endswith("__")
 
     def _check_pep570_syntax_used_where_applicable(
-        self, node: _FunctionDefNodeType
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef
     ) -> None:
         if node.args.posonlyargs:
             return
@@ -2057,7 +2062,7 @@ class PyiVisitor(ast.NodeVisitor):
         if uses_old_syntax:
             self.error(node, errors.Y063)
 
-    def _visit_function(self, node: _FunctionDefNodeType) -> None:
+    def _visit_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         with self.in_function.enabled():
             self.generic_visit(node)
 
