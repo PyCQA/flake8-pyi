@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import ast
@@ -13,7 +12,16 @@ from dataclasses import dataclass
 from functools import cached_property, partial
 from itertools import chain, groupby, zip_longest
 from keyword import iskeyword
-from typing import TYPE_CHECKING, Literal, NamedTuple, Protocol, TypeAlias, TypeGuard
+from typing import (
+    TYPE_CHECKING,
+    Final,
+    Literal,
+    NamedTuple,
+    Protocol,
+    TypeAlias,
+    TypeGuard,
+    final,
+)
 
 from . import checker, errors
 from .errors import Error
@@ -29,7 +37,10 @@ if sys.version_info >= (3, 12):
 else:
     _TypeAliasNodeType: TypeAlias = ast.AnnAssign
 
+_FunctionDefNodeType: TypeAlias = ast.FunctionDef | ast.AsyncFunctionDef
 
+
+@final
 class TypeVarInfo(NamedTuple):
     cls_name: str
     name: str
@@ -50,10 +61,10 @@ def all_equal(iterable: Iterable[object]) -> bool:
     return not next(g, False)
 
 
-_MAPPING_SLICE = "KeyType, ValueType"
+_MAPPING_SLICE: Final = "KeyType, ValueType"
 
 # Y022: Use stdlib imports instead of aliases from typing/typing_extensions
-_BAD_Y022_IMPORTS: dict[str, tuple[str, str | None]] = {
+_BAD_Y022_IMPORTS: Final[dict[str, tuple[str, str | None]]] = {
     # Aliases for collections
     "Counter": ("collections.Counter", "KeyType"),
     "Deque": ("collections.deque", "T"),
@@ -105,7 +116,7 @@ _BAD_Y022_IMPORTS: dict[str, tuple[str, str | None]] = {
 
 # Y023: Import things from typing instead of typing_extensions
 # if they're available from the typing module on 3.8+
-_BAD_TYPINGEXTENSIONS_Y023_IMPORTS = frozenset(
+_BAD_TYPINGEXTENSIONS_Y023_IMPORTS: Final = frozenset(
     {
         "Any",
         "AnyStr",
@@ -157,8 +168,8 @@ def _is_name(node: ast.AST | None, name: str) -> bool:
     return isinstance(node, ast.Name) and node.id == name
 
 
-_TYPING_MODULES = frozenset({"typing", "typing_extensions"})
-_TYPING_OR_COLLECTIONS_ABC = _TYPING_MODULES | {"collections.abc"}
+_TYPING_MODULES: Final = frozenset({"typing", "typing_extensions"})
+_TYPING_OR_COLLECTIONS_ABC: Final = _TYPING_MODULES | {"collections.abc"}
 
 
 def _is_object(node: ast.AST | None, name: str, *, from_: Container[str]) -> bool:
@@ -336,7 +347,7 @@ def _analyse_exit_method_arg(node: ast.BinOp) -> ExitArgAnalysis:
     return ExitArgAnalysis(is_union_with_None=False, non_None_part=None)
 
 
-_INPLACE_BINOP_METHODS = frozenset(
+_INPLACE_BINOP_METHODS: Final = frozenset(
     {
         "__iadd__",
         "__isub__",
@@ -356,7 +367,7 @@ _INPLACE_BINOP_METHODS = frozenset(
 
 
 def _has_bad_hardcoded_returns(
-    method: ast.FunctionDef | ast.AsyncFunctionDef, *, class_ctx: EnclosingClassContext
+    method: _FunctionDefNodeType, *, class_ctx: EnclosingClassContext
 ) -> bool:
     """Return `True` if `function` should be rewritten with `typing_extensions.Self`."""
     # PEP 673 forbids the use of `typing(_extensions).Self` in metaclasses.
@@ -415,7 +426,7 @@ def _has_bad_hardcoded_returns(
     return False
 
 
-def _unparse_func_node(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
+def _unparse_func_node(node: _FunctionDefNodeType) -> str:
     """Unparse a function node, and reformat it to fit on one line."""
     return re.sub(r"\s+", " ", ast.unparse(node))
 
@@ -459,6 +470,7 @@ def _is_assignment_which_must_have_a_value(
     )
 
 
+@final
 class UnionAnalysis(NamedTuple):
     members_by_dump: defaultdict[str, list[ast.expr]]
     dupes_in_union: bool
@@ -538,7 +550,7 @@ def _analyse_union(members: Sequence[ast.expr]) -> UnionAnalysis:
 
 
 # Y070: unions of the numeric types must be ordered from widest to narrowest.
-_NUMERIC_ORDER = ("complex", "float", "int")
+_NUMERIC_ORDER: Final = ("complex", "float", "int")
 
 
 def _numeric_union_members(members: Sequence[ast.expr]) -> list[str]:
@@ -550,6 +562,7 @@ def _numeric_union_members(members: Sequence[ast.expr]) -> list[str]:
     return names
 
 
+@final
 class TypingLiteralAnalysis(NamedTuple):
     members_by_dump: defaultdict[str, list[ast.expr]]
     members_without_none: list[ast.expr]
@@ -581,7 +594,7 @@ def _analyse_typing_Literal(node: ast.Subscript) -> TypingLiteralAnalysis:
     )
 
 
-_COMMON_METACLASSES = {
+_COMMON_METACLASSES: Final = {
     "type": "builtins",
     "ABCMeta": "abc",
     "EnumMeta": "enum",
@@ -673,11 +686,11 @@ def _analyze_classdef(node: ast.ClassDef) -> EnclosingClassContext:
     return EnclosingClassContext(node=node, cls_name=node.name, bases_map=bases_map)
 
 
-_NEGATABLE_MATH_ATTRIBUTES_IN_DEFAULTS = frozenset(
+_NEGATABLE_MATH_ATTRIBUTES_IN_DEFAULTS: Final = frozenset(
     {"math.inf", "math.e", "math.pi", "math.tau"}
 )
 
-_ALLOWED_SIMPLE_NAMES_IN_DEFAULTS = frozenset({"sentinel"})
+_ALLOWED_SIMPLE_NAMES_IN_DEFAULTS: Final = frozenset({"sentinel"})
 
 
 def _is_valid_default_value_with_annotation(
@@ -1139,14 +1152,14 @@ class PyiVisitor(ast.NodeVisitor):
         else:
             self.generic_visit(node)
 
-    _Y042_REGEX = re.compile(r"^_?[a-z]")
+    _Y042_REGEX: Final = re.compile(r"^_?[a-z]")
 
     # Y043: Error for alias names in "T"
     # (plus possibly a single digit afterwards), but only if:
     #
     # - The name starts with "_"
     # - The penultimate character in the name is an ASCII-lowercase letter
-    _Y043_REGEX = re.compile(r"^_.*[a-z]T\d?$")
+    _Y043_REGEX: Final = re.compile(r"^_.*[a-z]T\d?$")
 
     def _check_typealias(self, node: _TypeAliasNodeType, alias_name: str) -> None:
         if alias_name.startswith("_"):
@@ -1646,7 +1659,7 @@ class PyiVisitor(ast.NodeVisitor):
                     self.error(statement, errors.Y013)
 
     def _check_exit_method(  # noqa: C901
-        self, node: ast.FunctionDef | ast.AsyncFunctionDef, method_name: str
+        self, node: _FunctionDefNodeType, method_name: str
     ) -> None:
         all_args = node.args
         non_kw_only_args = all_args.posonlyargs + all_args.args
@@ -1752,9 +1765,7 @@ class PyiVisitor(ast.NodeVisitor):
             else:
                 error_for_bad_annotation(arg3_annotation, arg_number=3)
 
-    def _Y034_error(
-        self, node: ast.FunctionDef | ast.AsyncFunctionDef, cls_name: str
-    ) -> None:
+    def _Y034_error(self, node: _FunctionDefNodeType, cls_name: str) -> None:
         method_name = node.name
         copied_node = deepcopy(node)
         copied_node.decorator_list.clear()
@@ -1893,9 +1904,7 @@ class PyiVisitor(ast.NodeVisitor):
                 self._check_exit_method(node=node, method_name=method_name)
         self._visit_function(node)
 
-    def _Y019_error(
-        self, node: ast.FunctionDef | ast.AsyncFunctionDef, typevar_name: str
-    ) -> None:
+    def _Y019_error(self, node: _FunctionDefNodeType, typevar_name: str) -> None:
         cleaned_method = deepcopy(node)
         cleaned_method.decorator_list.clear()
         if sys.version_info >= (3, 12):
@@ -1914,7 +1923,7 @@ class PyiVisitor(ast.NodeVisitor):
 
     @staticmethod
     def _is_likely_private_typevar(
-        method: ast.FunctionDef | ast.AsyncFunctionDef, tvar_name: str
+        method: _FunctionDefNodeType, tvar_name: str
     ) -> bool:
         if tvar_name.startswith("_"):
             return True
@@ -1928,7 +1937,7 @@ class PyiVisitor(ast.NodeVisitor):
     def _check_instance_method_for_bad_typevars(
         self,
         *,
-        method: ast.FunctionDef | ast.AsyncFunctionDef,
+        method: _FunctionDefNodeType,
         first_arg_annotation: ast.Name | ast.Subscript,
         return_annotation: ast.Name,
     ) -> None:
@@ -1946,7 +1955,7 @@ class PyiVisitor(ast.NodeVisitor):
     def _check_class_method_for_bad_typevars(
         self,
         *,
-        method: ast.FunctionDef | ast.AsyncFunctionDef,
+        method: _FunctionDefNodeType,
         first_arg_annotation: ast.Name | ast.Subscript,
         return_annotation: ast.Name,
     ) -> None:
@@ -1970,9 +1979,7 @@ class PyiVisitor(ast.NodeVisitor):
             self._Y019_error(method, cls_typevar)
 
     def check_self_typevars(
-        self,
-        node: ast.FunctionDef | ast.AsyncFunctionDef,
-        decorator_names: Container[str],
+        self, node: _FunctionDefNodeType, decorator_names: Container[str]
     ) -> None:
         pos_or_keyword_args = node.args.posonlyargs + node.args.args
 
@@ -2003,9 +2010,7 @@ class PyiVisitor(ast.NodeVisitor):
             )
 
     def check_protocol_param_kinds(
-        self,
-        node: ast.FunctionDef | ast.AsyncFunctionDef,
-        decorator_names: Container[str],
+        self, node: _FunctionDefNodeType, decorator_names: Container[str]
     ) -> None:
         if "staticmethod" in decorator_names:
             relevant_params = node.args.args
@@ -2018,7 +2023,7 @@ class PyiVisitor(ast.NodeVisitor):
                 pos_or_kw, errors.Y091.format(arg=pos_or_kw.arg, method=node.name)
             )
 
-    def check_for_override(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+    def check_for_override(self, node: _FunctionDefNodeType) -> None:
         for deco in node.decorator_list:
             if _is_override(deco):
                 self.error(deco, errors.Y068)
@@ -2030,7 +2035,7 @@ class PyiVisitor(ast.NodeVisitor):
         return name.startswith("__") and len(name) >= 3 and not name.endswith("__")
 
     def _check_pep570_syntax_used_where_applicable(
-        self, node: ast.FunctionDef | ast.AsyncFunctionDef
+        self, node: _FunctionDefNodeType
     ) -> None:
         if node.args.posonlyargs:
             return
@@ -2052,7 +2057,7 @@ class PyiVisitor(ast.NodeVisitor):
         if uses_old_syntax:
             self.error(node, errors.Y063)
 
-    def _visit_function(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
+    def _visit_function(self, node: _FunctionDefNodeType) -> None:
         with self.in_function.enabled():
             self.generic_visit(node)
 
