@@ -467,7 +467,6 @@ def _is_assignment_which_must_have_a_value(
     )
 
 
-@final
 class UnionAnalysis(NamedTuple):
     members_by_dump: defaultdict[str, list[ast.expr]]
     dupes_in_union: bool
