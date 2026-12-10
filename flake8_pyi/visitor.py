@@ -2114,10 +2114,12 @@ class PyiVisitor(ast.NodeVisitor):
         if default is not None:
             with self.string_literals_allowed.enabled():
                 self.visit(default)
-        if default is not None and not _is_valid_default_value_with_annotation(default):
-            self.error(
-                default, (errors.Y014 if arg.annotation is None else errors.Y011)
-            )
+        if (
+            default is not None
+            and arg.annotation is None
+            and not _is_valid_default_value_with_annotation(default)
+        ):
+            self.error(default, errors.Y014)
         if _is_IncompleteOrNone(arg.annotation) and _is_None(default):
             self.error(arg, errors.Y067)
 
