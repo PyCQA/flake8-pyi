@@ -1170,8 +1170,7 @@ class PyiVisitor(ast.NodeVisitor):
 
         if (
             isinstance(node_annotation, ast.Subscript)
-            and isinstance(node_annotation.value, ast.Name)
-            and node_annotation.value.id == "Final"
+            and _is_Final(node_annotation.value)
             and node_value is not None
             and not (
                 isinstance(node_value, ast.Constant) and node_value.value is Ellipsis
