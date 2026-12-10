@@ -1276,6 +1276,8 @@ class PyiVisitor(ast.NodeVisitor):
                     member_list[1], errors.Y016.format(ast.unparse(member_list[1]))
                 )
 
+        self._check_for_Y070_violations(first_union_member, members)
+
         if not analysis.dupes_in_union:
             self._check_for_Y051_violations(analysis)
             if analysis.multiple_literals_in_union:
@@ -1283,6 +1285,19 @@ class PyiVisitor(ast.NodeVisitor):
             elif analysis.multiple_type_subscripts_in_union:
                 self._error_for_multiple_type_subscripts_in_union(
                     first_union_member, analysis, is_pep_604_union
+                )
+
+    def _check_for_Y070_violations(
+        self, first_union_member: ast.expr, members: Sequence[ast.expr]
+    ) -> None:
+        names = _numeric_union_members(members)
+        if len(set(names)) == len(names):
+            present = set(names)
+            expected_order = [name for name in _NUMERIC_ORDER if name in present]
+            if len(expected_order) > 1 and names != expected_order:
+                self.error(
+                    first_union_member,
+                    errors.Y070.format(order=" | ".join(expected_order)),
                 )
 
     def _check_for_Y051_violations(self, analysis: UnionAnalysis) -> None:
@@ -1360,14 +1375,6 @@ class PyiVisitor(ast.NodeVisitor):
 
         members.append(current)
         members.reverse()
-
-        names = _numeric_union_members(members)
-
-        if len(set(names)) == len(names):
-            present = set(names)
-            expected_order = [name for name in _NUMERIC_ORDER if name in present]
-            if len(expected_order) > 1 and names != expected_order:
-                self.error(node, errors.Y070.format(order=" | ".join(expected_order)))
 
         # Do not call generic_visit(node),
         # that would call this method again unnecessarily

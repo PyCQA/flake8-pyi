@@ -1,4 +1,8 @@
+# flags: --extend-ignore=Y037
+
 import builtins
+import typing
+from typing import Optional, Union
 
 good1: complex | float | int
 good2: complex | float | int | None
@@ -31,3 +35,9 @@ bad7: int | float  # Y070 Enforce order of float | int
 
 good: str | complex | float | int
 is_too_good: str | float | int
+
+# Subscripted `Union`s are checked too
+good6: Union[complex, float, int]
+bad8: Union[int, float]  # Y070 Enforce order of float | int
+bad9: typing.Union[int, str, float, complex]  # Y070 Enforce order of complex | float | int
+bad10: Optional[Union[float, complex]]  # Y070 Enforce order of complex | float

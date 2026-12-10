@@ -37,6 +37,8 @@ flake8-pyi uses Calendar Versioning (CalVer).
   `if sys.version_info >= (3, 15) and (sys.platform == "win32" or sys.platform == "linux")`.
 * Y051 now also flags negative integer literals that are redundant in a union
   with `int`, e.g. `int | Literal[-1]`.
+* Y070 now also checks unions written with `typing.Union`, e.g.
+  `Union[int, float]`.
 
 ### Other changes
 
