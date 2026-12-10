@@ -64,7 +64,7 @@ class DocstringAndEllipsis:
 
 class DocstringAndPass:
     """Docstring"""  # Y021 Docstrings should not be included in stubs
-    pass  # Y012 Class body must not contain "pass"
+    pass  # Y012 Non-empty class body must not contain "pass"
 
 # These three shouldn't trigger Y020 -- empty strings can't be "quoted annotations"
 k = ""  # Y052 Need type annotation for "k"
