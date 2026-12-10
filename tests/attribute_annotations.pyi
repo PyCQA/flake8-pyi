@@ -73,6 +73,9 @@ class OtherT(int):
 
 y7: Final[OtherT] = 5  # Y071 Use "Final" instead of "Final[OtherT]" when a value is given
 y8: Final[OtherT]
+y9: typing.Final[int] = 42  # Y071 Use "Final" instead of "Final[int]" when a value is given
+y10: typing_extensions.Final[str] = "42"  # Y071 Use "Final" instead of "Final[str]" when a value is given  # Y023 Use "typing.Final" instead of "typing_extensions.Final"
+y11: typing.Final[int] = ...
 
 # We *should* emit Y015 for more complex default values
 field221: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]  # Y015 Only simple default values are allowed for assignments
