@@ -37,6 +37,9 @@ flake8-pyi uses Calendar Versioning (CalVer).
   `if sys.version_info >= (3, 15) and (sys.platform == "win32" or sys.platform == "linux")`.
 * Y051 now also flags negative integer literals that are redundant in a union
   with `int`, e.g. `int | Literal[-1]`.
+* Fix a `RecursionError` crash on long stubs when another flake8 plugin, such as
+  flake8-simplify, adds parent links to the AST nodes. The suggested fixes for
+  Y019, Y034 and Y090 no longer copy those links.
 
 ### Other changes
 

@@ -7,7 +7,6 @@ import types
 from collections import Counter, defaultdict
 from collections.abc import Container, Iterable, Iterator, Sequence, Set as AbstractSet
 from contextlib import contextmanager
-from copy import deepcopy
 from dataclasses import dataclass
 from functools import cached_property, partial
 from itertools import chain, groupby, zip_longest
@@ -20,6 +19,7 @@ from typing import (
     Protocol,
     TypeAlias,
     TypeGuard,
+    TypeVar,
 )
 
 from . import checker, errors
@@ -425,6 +425,30 @@ def _has_bad_hardcoded_returns(
 def _unparse_func_node(node: ast.FunctionDef | ast.AsyncFunctionDef) -> str:
     """Unparse a function node, and reformat it to fit on one line."""
     return re.sub(r"\s+", " ", ast.unparse(node))
+
+
+_AstNodeT = TypeVar("_AstNodeT", bound=ast.AST)
+
+
+def _copy_ast(node: _AstNodeT) -> _AstNodeT:
+    """Deep-copy an AST node, copying only its AST fields and its position.
+
+    `copy.deepcopy()` would also copy any attributes that other flake8 plugins
+    have set on the nodes, such as links to their parent nodes. Following those
+    links copies the whole tree and can exceed the recursion limit.
+    """
+
+    def copy_value(value: object) -> object:
+        if isinstance(value, ast.AST):
+            return _copy_ast(value)
+        if isinstance(value, list):
+            return [copy_value(item) for item in value]
+        return value
+
+    copied = type(node)(
+        **{name: copy_value(value) for name, value in ast.iter_fields(node)}
+    )
+    return ast.copy_location(copied, node)
 
 
 def _is_bad_TypedDict(node: ast.Call) -> bool:
@@ -1379,7 +1403,7 @@ class PyiVisitor(ast.NodeVisitor):
     def _Y090_error(self, node: ast.Subscript) -> None:
         current_code = ast.unparse(node)
         typ = ast.unparse(node.slice)
-        copied_node = deepcopy(node)
+        copied_node = _copy_ast(node)
         copied_node.slice = ast.Tuple(elts=[copied_node.slice, ast.Constant(...)])
         suggestion = ast.unparse(copied_node)
         self.error(
@@ -1763,7 +1787,7 @@ class PyiVisitor(ast.NodeVisitor):
         self, node: ast.FunctionDef | ast.AsyncFunctionDef, cls_name: str
     ) -> None:
         method_name = node.name
-        copied_node = deepcopy(node)
+        copied_node = _copy_ast(node)
         copied_node.decorator_list.clear()
         copied_node.returns = ast.Name(id="Self")
         if method_name == "__new__":
@@ -1903,7 +1927,7 @@ class PyiVisitor(ast.NodeVisitor):
     def _Y019_error(
         self, node: ast.FunctionDef | ast.AsyncFunctionDef, typevar_name: str
     ) -> None:
-        cleaned_method = deepcopy(node)
+        cleaned_method = _copy_ast(node)
         cleaned_method.decorator_list.clear()
         if sys.version_info >= (3, 12):
             cleaned_method.type_params = [
