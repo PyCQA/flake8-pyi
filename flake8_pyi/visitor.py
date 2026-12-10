@@ -1646,7 +1646,7 @@ class PyiVisitor(ast.NodeVisitor):
         for statement in node.body:
             match statement:
                 case ast.Pass():
-                    # "pass" should not used in class body
+                    # "pass" should not used in non-empty class body
                     self.error(statement, errors.Y012)
                 case ast.Expr(value=ast.Constant(value)) if value is ...:
                     # "..." should not be used in non-empty class body
