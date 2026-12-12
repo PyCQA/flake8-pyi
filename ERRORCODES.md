@@ -54,7 +54,6 @@ The following warnings are currently emitted by default:
 | <a id="Y038" href="#Y038">Y038</a> | Use `from collections.abc import Set as AbstractSet` instead of `from typing import AbstractSet` or `from typing_extensions import AbstractSet`. | Style
 | <a id="Y039" href="#Y039">Y039</a> | Use `str` instead of `typing.Text` or `typing_extensions.Text`. | Style
 | <a id="Y040" href="#Y040">Y040</a> | Never explicitly inherit from `object`, as all classes implicitly inherit from `object` in Python 3. | Style
-| <a id="Y041" href="#Y041">Y041</a> | Y041 detects redundant numeric unions in the context of parameter annotations. For example, PEP 484 specifies that type checkers should allow `int` objects to be passed to a function, even if the function states that it accepts a `float`. As such, `int` is redundant in the union `int \| float` in the context of a parameter annotation. In the same way, `int` is sometimes redundant in the union `int \| complex`, and `float` is sometimes redundant in the union `float \| complex`. | Style
 | <a id="Y042" href="#Y042">Y042</a> | Type alias names should use CamelCase rather than snake_case. | Style
 | <a id="Y043" href="#Y043">Y043</a> | Do not use names ending in "T" for private type aliases. (The "T" suffix implies that an object is a `TypeVar`.) | Style
 | <a id="Y044" href="#Y044">Y044</a> | `from __future__ import annotations` has no effect in stub files, since type checkers automatically treat stubs as having those semantics. (See also: Y020.) | Understanding stubs
@@ -63,7 +62,6 @@ The following warnings are currently emitted by default:
 | <a id="Y047" href="#Y047">Y047</a> | A private `TypeAlias` should be used at least once in the file in which it is defined. | Redundant code
 | <a id="Y048" href="#Y048">Y048</a> | Function bodies should contain exactly one statement. This is because stub files are never executed at runtime, so any more than one statement would be redundant. (Note that if a function body includes a docstring, the docstring counts as a "statement".) | Understanding stubs
 | <a id="Y049" href="#Y049">Y049</a> | A private `TypedDict` should be used at least once in the file in which it is defined. | Redundant code
-| <a id="Y050" href="#Y050">Y050</a> | Prefer `typing_extensions.Never` over `typing.NoReturn` for argument annotations. | Style
 | <a id="Y051" href="#Y051">Y051</a> | Y051 detects redundant unions between `Literal` types and builtin supertypes. For example, `Literal[5]` is redundant in the union `int \| Literal[5]`, and `Literal[True]` is redundant in the union `Literal[True] \| bool`. | Redundant code
 | <a id="Y052" href="#Y052">Y052</a> | Y052 disallows assignments to constant values where the assignment does not have a type annotation. For example, `x = 0` in the global namespace is ambiguous in a stub, as there are four different types that could be inferred for the variable `x`: `int`, `Final[int]`, `Literal[0]`, or `Final[Literal[0]]`. Enum members are excluded from this check, as are various special assignments such as `__all__` and `__match_args__`. | Correctness
 | <a id="Y053" href="#Y053">Y053</a> | Only string and bytes literals <=50 characters long are permitted. (There are some exceptions, such as `Literal` subscripts, metadata strings inside `Annotated` subscripts, and strings passed to `@deprecated`.) | Style
@@ -82,6 +80,9 @@ The following warnings are currently emitted by default:
 | <a id="Y066" href="#Y066">Y066</a> | When using if/else with `sys.version_info`, put the code for new Python versions first. | Style
 | <a id="Y067" href="#Y067">Y067</a> | Don't use `Incomplete \| None = None` in argument annotations. Instead, just use `=None`. | Style
 | <a id="Y068" href="#Y068">Y068</a> | Don't use `@override` in stub files. Problems with a function signature deviating from its superclass are inherited from the implementation, and other tools such as stubtest are better placed to recognize deviations between stubs and the implementation. | Understanding stubs
+| <a id="Y069" href="#Y069">Y069</a> | Prefer `typing_extensions.Never` over `typing.NoReturn`. | Style
+| <a id="Y070" href="#Y070">Y070</a> | Unions of the numeric types `complex`, `float` and `int` should be written in the order `complex \| float \| int`, from widest to narrowest. If `float` and `int` appear in a union together with some other type, `float` should come before `int`. | Style
+| <a id="Y071" href="#Y071">Y071</a> | Don't specify a type when giving a default value in a `Final` annotation. For example, use `x: Final = 42` instead of `x: Final[int] = 42`. This applies to any type, including user-defined ones. | Style
 
 ## Warnings disabled by default
 

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import ast
@@ -13,7 +12,15 @@ from dataclasses import dataclass
 from functools import cached_property, partial
 from itertools import chain, groupby, zip_longest
 from keyword import iskeyword
-from typing import TYPE_CHECKING, Literal, NamedTuple, Protocol, TypeAlias, TypeGuard
+from typing import (
+    TYPE_CHECKING,
+    Final,
+    Literal,
+    NamedTuple,
+    Protocol,
+    TypeAlias,
+    TypeGuard,
+)
 
 from . import checker, errors
 from .errors import Error
@@ -50,10 +57,10 @@ def all_equal(iterable: Iterable[object]) -> bool:
     return not next(g, False)
 
 
-_MAPPING_SLICE = "KeyType, ValueType"
+_MAPPING_SLICE: Final = "KeyType, ValueType"
 
 # Y022: Use stdlib imports instead of aliases from typing/typing_extensions
-_BAD_Y022_IMPORTS: dict[str, tuple[str, str | None]] = {
+_BAD_Y022_IMPORTS: Final[dict[str, tuple[str, str | None]]] = {
     # Aliases for collections
     "Counter": ("collections.Counter", "KeyType"),
     "Deque": ("collections.deque", "T"),
@@ -105,7 +112,7 @@ _BAD_Y022_IMPORTS: dict[str, tuple[str, str | None]] = {
 
 # Y023: Import things from typing instead of typing_extensions
 # if they're available from the typing module on 3.8+
-_BAD_TYPINGEXTENSIONS_Y023_IMPORTS = frozenset(
+_BAD_TYPINGEXTENSIONS_Y023_IMPORTS: Final = frozenset(
     {
         "Any",
         "AnyStr",
@@ -157,8 +164,8 @@ def _is_name(node: ast.AST | None, name: str) -> bool:
     return isinstance(node, ast.Name) and node.id == name
 
 
-_TYPING_MODULES = frozenset({"typing", "typing_extensions"})
-_TYPING_OR_COLLECTIONS_ABC = _TYPING_MODULES | {"collections.abc"}
+_TYPING_MODULES: Final = frozenset({"typing", "typing_extensions"})
+_TYPING_OR_COLLECTIONS_ABC: Final = _TYPING_MODULES | {"collections.abc"}
 
 
 def _is_object(node: ast.AST | None, name: str, *, from_: Container[str]) -> bool:
@@ -217,8 +224,6 @@ _is_Iterable = partial(_is_object, name="Iterable", from_=_TYPING_OR_COLLECTIONS
 _is_AsyncIterable = partial(
     _is_object, name="AsyncIterable", from_=_TYPING_OR_COLLECTIONS_ABC
 )
-_is_Protocol = partial(_is_object, name="Protocol", from_=_TYPING_MODULES)
-_is_NoReturn = partial(_is_object, name="NoReturn", from_=_TYPING_MODULES)
 _is_Final = partial(_is_object, name="Final", from_=_TYPING_MODULES)
 _is_Generator = partial(_is_object, name="Generator", from_=_TYPING_OR_COLLECTIONS_ABC)
 _is_AsyncGenerator = partial(
@@ -247,7 +252,7 @@ def _get_name_of_class_if_from_modules(
     """
     If `classnode` is an `ast.Name`, return `classnode.id`.
 
-    If it's an `ast.Attribute`,check that the part before the dot
+    If it's an `ast.Attribute`, check that the part before the dot
     is a module in `modules`.
     If it is, return the part after the dot; if it isn't, return `None`.
 
@@ -338,7 +343,7 @@ def _analyse_exit_method_arg(node: ast.BinOp) -> ExitArgAnalysis:
     return ExitArgAnalysis(is_union_with_None=False, non_None_part=None)
 
 
-_INPLACE_BINOP_METHODS = frozenset(
+_INPLACE_BINOP_METHODS: Final = frozenset(
     {
         "__iadd__",
         "__isub__",
@@ -539,6 +544,19 @@ def _analyse_union(members: Sequence[ast.expr]) -> UnionAnalysis:
     )
 
 
+# Y070: unions of the numeric types must be ordered from widest to narrowest.
+_NUMERIC_ORDER: Final = ("complex", "float", "int")
+
+
+def _numeric_union_members(members: Sequence[ast.expr]) -> list[str]:
+    names: list[str] = []
+    for member in members:
+        name = _get_name_of_class_if_from_modules(member, modules={"builtins"})
+        if name is not None and name in _NUMERIC_ORDER:
+            names.append(name)
+    return names
+
+
 class TypingLiteralAnalysis(NamedTuple):
     members_by_dump: defaultdict[str, list[ast.expr]]
     members_without_none: list[ast.expr]
@@ -586,7 +604,7 @@ def _analyse_typing_Literal(node: ast.Subscript) -> TypingLiteralAnalysis:
     )
 
 
-_COMMON_METACLASSES = {
+_COMMON_METACLASSES: Final = {
     "type": "builtins",
     "ABCMeta": "abc",
     "EnumMeta": "enum",
@@ -678,11 +696,11 @@ def _analyze_classdef(node: ast.ClassDef) -> EnclosingClassContext:
     return EnclosingClassContext(node=node, cls_name=node.name, bases_map=bases_map)
 
 
-_NEGATABLE_MATH_ATTRIBUTES_IN_DEFAULTS = frozenset(
+_NEGATABLE_MATH_ATTRIBUTES_IN_DEFAULTS: Final = frozenset(
     {"math.inf", "math.e", "math.pi", "math.tau"}
 )
 
-_ALLOWED_SIMPLE_NAMES_IN_DEFAULTS = frozenset({"sentinel"})
+_ALLOWED_SIMPLE_NAMES_IN_DEFAULTS: Final = frozenset({"sentinel"})
 
 
 def _is_valid_default_value_with_annotation(
@@ -788,9 +806,9 @@ def _is_valid_default_value_without_annotation(node: ast.expr) -> bool:
 
 
 def _check_import_or_attribute(
-    node: ast.Attribute | ast.ImportFrom, module_name: str, object_name: str
+    node: ast.Attribute | ast.alias, module_name: str, object_name: str
 ) -> str | None:
-    """If `node` represents a bad import, return the approriate error message.
+    """If `node` represents a bad import, return the appropriate error message.
 
     Else, return None.
     """
@@ -827,6 +845,10 @@ def _check_import_or_attribute(
         # Y039 errors
         if object_name == "Text":
             return errors.Y039.format(module=module_name)
+
+        # Y069 errors
+        if object_name == "NoReturn":
+            return errors.Y069.format(module=module_name)
 
     # Y023 errors
     if module_name == "typing_extensions":
@@ -941,7 +963,7 @@ class PyiVisitor(ast.NodeVisitor):
 
         if module_name == "__future__":
             if "annotations" in imported_names:
-                self.error(node, errors.Y044)
+                self.error(imported_names["annotations"], errors.Y044)
             return
 
         if (
@@ -949,14 +971,16 @@ class PyiVisitor(ast.NodeVisitor):
             and "Set" in imported_names
             and imported_names["Set"].asname != "AbstractSet"
         ):
-            self.error(node, errors.Y025)
+            self.error(imported_names["Set"], errors.Y025)
 
-        for object_name in imported_names:
-            if error_msg := _check_import_or_attribute(node, module_name, object_name):
-                self.error(node, error_msg)
+        for object_name, alias in imported_names.items():
+            if error_msg := _check_import_or_attribute(alias, module_name, object_name):
+                self.error(alias, error_msg)
 
         if module_name in _TYPING_MODULES and "AbstractSet" in imported_names:
-            self.error(node, errors.Y038.format(module=module_name))
+            self.error(
+                imported_names["AbstractSet"], errors.Y038.format(module=module_name)
+            )
 
     def _check_for_typevarlike_assignments(
         self, node: ast.Assign, function: ast.expr, object_name: str
@@ -1140,14 +1164,14 @@ class PyiVisitor(ast.NodeVisitor):
         else:
             self.generic_visit(node)
 
-    _Y042_REGEX = re.compile(r"^_?[a-z]")
+    _Y042_REGEX: Final = re.compile(r"^_?[a-z]")
 
     # Y043: Error for alias names in "T"
     # (plus possibly a single digit afterwards), but only if:
     #
     # - The name starts with "_"
     # - The penultimate character in the name is an ASCII-lowercase letter
-    _Y043_REGEX = re.compile(r"^_.*[a-z]T\d?$")
+    _Y043_REGEX: Final = re.compile(r"^_.*[a-z]T\d?$")
 
     def _check_typealias(self, node: _TypeAliasNodeType, alias_name: str) -> None:
         if alias_name.startswith("_"):
@@ -1161,6 +1185,17 @@ class PyiVisitor(ast.NodeVisitor):
         node_annotation = node.annotation
         node_target = node.target
         node_value = node.value
+
+        if (
+            isinstance(node_annotation, ast.Subscript)
+            and isinstance(node_annotation.value, ast.Name)
+            and node_annotation.value.id == "Final"
+            and node_value is not None
+            and not (
+                isinstance(node_value, ast.Constant) and node_value.value is Ellipsis
+            )
+        ):
+            self.error(node, errors.Y071.format(T=ast.unparse(node_annotation.slice)))
 
         is_special_assignment = isinstance(
             node_target, ast.Name
@@ -1267,16 +1302,19 @@ class PyiVisitor(ast.NodeVisitor):
                 self._error_for_multiple_type_subscripts_in_union(
                     first_union_member, analysis, is_pep_604_union
                 )
-            if self.visiting_arg.active:
-                self._check_for_redundant_numeric_unions(first_union_member, analysis)
 
     def _check_for_Y051_violations(self, analysis: UnionAnalysis) -> None:
         """Search for redundant unions such as `str | Literal["foo"]`, etc."""
         seen_builtins: set[type[object]] = set()
         for literal in analysis.combined_literal_members:
-            if not isinstance(literal, ast.Constant):
-                continue
-            typ = type(literal.value)
+            match literal:
+                case ast.Constant(value):
+                    typ = type(value)
+                # Negative integers such as `-1` are parsed as unary operations
+                case ast.UnaryOp(op=ast.USub(), operand=ast.Constant(value=int())):
+                    typ = int
+                case _:
+                    continue
             typename = typ.__name__
             if (
                 typ in {str, bytes, int, bool}
@@ -1291,27 +1329,6 @@ class PyiVisitor(ast.NodeVisitor):
                         builtin_supertype=typename,
                     ),
                 )
-
-    def _check_for_redundant_numeric_unions(
-        self, first_union_member: ast.expr, analysis: UnionAnalysis
-    ) -> None:
-        builtins_in_union = analysis.builtins_classes_in_union
-        new_errors: list[tuple[str, str]] = []
-        add_error = new_errors.append
-        if "complex" in builtins_in_union:
-            if "float" in builtins_in_union:
-                add_error(("float", "complex"))
-            if "int" in builtins_in_union:
-                add_error(("int", "complex"))
-        elif "float" in builtins_in_union and "int" in builtins_in_union:
-            add_error(("int", "float"))
-        for subtype, supertype in new_errors:
-            self.error(
-                first_union_member,
-                errors.Y041.format(
-                    implicit_subtype=subtype, implicit_supertype=supertype
-                ),
-            )
 
     def _error_for_multiple_literals_in_union(
         self, first_union_member: ast.expr, analysis: UnionAnalysis
@@ -1361,6 +1378,14 @@ class PyiVisitor(ast.NodeVisitor):
 
         members.append(current)
         members.reverse()
+
+        names = _numeric_union_members(members)
+
+        if len(set(names)) == len(names):
+            present = set(names)
+            expected_order = [name for name in _NUMERIC_ORDER if name in present]
+            if len(expected_order) > 1 and names != expected_order:
+                self.error(node, errors.Y070.format(order=" | ".join(expected_order)))
 
         # Do not call generic_visit(node),
         # that would call this method again unnecessarily
@@ -1462,15 +1487,17 @@ class PyiVisitor(ast.NodeVisitor):
         # No types can appear in if conditions, so avoid confusing additional errors.
         with self.string_literals_allowed.enabled():
             self.visit(test)
-        if isinstance(test, ast.BoolOp):
-            for expression in test.values:
-                self._check_if_expression(expression)
-        else:
-            self._check_if_expression(test)
+        self._check_if_expression(test)
         for line in chain(node.body, node.orelse):
             self.visit(line)
 
     def _check_if_expression(self, node: ast.expr) -> None:
+        if isinstance(node, ast.BoolOp):
+            # Type checkers understand (nested) `and`/`or` combinations of
+            # supported comparisons, e.g. `if A and (B or C)`.
+            for expression in node.values:
+                self._check_if_expression(expression)
+            return
         if not isinstance(node, ast.Compare):
             self.error(node, errors.Y002)
             return
@@ -2092,8 +2119,6 @@ class PyiVisitor(ast.NodeVisitor):
             self.check_for_override(node)
 
     def visit_arg(self, node: ast.arg) -> None:
-        if _is_NoReturn(node.annotation):
-            self.error(node, errors.Y050)
         if _is_Incomplete(node.annotation):
             self.error(node, errors.Y065.format(what=f'parameter "{node.arg}"'))
         with self.visiting_arg.enabled():

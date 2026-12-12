@@ -1,16 +1,19 @@
 # flags: --extend-ignore=Y037
 import builtins
 import typing
-from collections.abc import Mapping
-from typing import (  # Y022 Use "type[MyClass]" instead of "typing.Type[MyClass]" (PEP 585 syntax)
+from typing import (
+    Type,  # Y022 Use "type[MyClass]" instead of "typing.Type[MyClass]" (PEP 585 syntax)
+)
+from typing import (
     Literal,
-    Type,
     Union,
 )
 
 import typing_extensions
-from typing_extensions import (  # Y022 Use "type[MyClass]" instead of "typing_extensions.Type[MyClass]" (PEP 585 syntax)
-    Type as Type_,
+from typing_extensions import (
+    Type as Type_,  # Y022 Use "type[MyClass]" instead of "typing_extensions.Type[MyClass]" (PEP 585 syntax)
+)
+from typing_extensions import (
     TypeAlias,
 )
 
@@ -54,26 +57,11 @@ just_literals_pipe_union: TypeAlias = Literal[True] | Literal['idk']  # Y042 Typ
 _mixed_pipe_union: TypeAlias = Union[Literal[966], bytes, Literal['baz']]  # Y042 Type aliases should use the CamelCase naming convention  # Y047 Type alias "_mixed_pipe_union" is not used  # Y030 Multiple Literal members in a union. Combine them into one, e.g. "Literal[966, 'baz']".
 ManyLiteralMembersButNeedsCombining: TypeAlias = int | Literal['a', 'b'] | Literal['baz']  # Y030 Multiple Literal members in a union. Combine them into one, e.g. "Literal['a', 'b', 'baz']".
 
-a: int | float  # No error here, Y041 only applies to argument annotations
-b: Union[builtins.float, str, bytes, builtins.int]  # No error here, Y041 only applies to argument annotations
-def func(arg: float | list[str] | type[bool] | complex) -> None: ...  # Y041 Use "complex" instead of "float | complex" (see "The numeric tower" in PEP 484)
-
-class Foo:
-    def method(self, arg: int | builtins.float | complex) -> None: ...  # Y041 Use "complex" instead of "float | complex" (see "The numeric tower" in PEP 484)  # Y041 Use "complex" instead of "int | complex" (see "The numeric tower" in PEP 484)
-
-c: Union[builtins.complex, memoryview, slice, int]  # No error here, Y041 only applies to argument annotations
-
-# Don't error with Y041 here, the two error messages combined are quite confusing
 def foo(d: int | int | float) -> None: ...  # Y016 Duplicate union member "int"
 # Don't error with Y055 here either
 def baz(d: type[int] | type[int]) -> None: ...  # Y016 Duplicate union member "type[int]"
 
-def bar(f: Literal["foo"] | Literal["bar"] | int | float | builtins.bool) -> None: ...  # Y030 Multiple Literal members in a union. Combine them into one, e.g. "Literal['foo', 'bar']".  # Y041 Use "float" instead of "int | float" (see "The numeric tower" in PEP 484)
-
-# Type aliases are special-cased to be excluded from Y041
-MyTypeAlias: TypeAlias = int | float | bool
-MySecondTypeAlias: TypeAlias = Union[builtins.int, str, complex, bool]
-MyThirdTypeAlias: TypeAlias = Mapping[str, int | builtins.float | builtins.bool]
+def bar(f: Literal["foo"] | Literal["bar"] | float | int | builtins.bool) -> None: ...  # Y030 Multiple Literal members in a union. Combine them into one, e.g. "Literal['foo', 'bar']".
 
 one: str | Literal["foo"]  # Y051 "Literal['foo']" is redundant in a union with "str"
 Two: TypeAlias = Union[Literal[b"bar", b"baz"], bytes]  # Y051 "Literal[b'bar']" is redundant in a union with "bytes"
@@ -82,9 +70,14 @@ def three(arg: Literal["foo", 5] | builtins.int | Literal[9, "bar"]) -> None: ..
 class Four:
     var: builtins.bool | Literal[True]  # Y051 "Literal[True]" is redundant in a union with "bool"
 
+def five(arg: int | Literal[-1]) -> None: ...  # Y051 "Literal[-1]" is redundant in a union with "int"
+Six: TypeAlias = Union[Literal[-5], builtins.int]  # Y051 "Literal[-5]" is redundant in a union with "int"
+Seven: TypeAlias = int | Literal[-1, 5]  # Y051 "Literal[-1]" is redundant in a union with "int"
+Eight: TypeAlias = str | Literal[-1]
+
 DupesHereSoNoY051: TypeAlias = int | int | Literal[42]  # Y016 Duplicate union member "int"
-NightmareAlias1 = int | float | Literal[4, b"bar"] | Literal["foo"]  # Y026 Use typing.TypeAlias for type aliases, e.g. "NightmareAlias1: TypeAlias = int | float | Literal[4, b'bar'] | Literal['foo']"  # Y030 Multiple Literal members in a union. Combine them into one, e.g. "Literal[4, b'bar', 'foo']".  # Y051 "Literal[4]" is redundant in a union with "int"
-nightmare_alias2: TypeAlias = int | float | Literal[True, 4] | Literal["foo"]  # Y042 Type aliases should use the CamelCase naming convention  # Y030 Multiple Literal members in a union. Combine them into one, e.g. "Literal[True, 4, 'foo']".  # Y051 "Literal[4]" is redundant in a union with "int"
+NightmareAlias1 = float | int | Literal[4, b"bar"] | Literal["foo"]  # Y026 Use typing.TypeAlias for type aliases, e.g. "NightmareAlias1: TypeAlias = float | int | Literal[4, b'bar'] | Literal['foo']"  # Y030 Multiple Literal members in a union. Combine them into one, e.g. "Literal[4, b'bar', 'foo']".  # Y051 "Literal[4]" is redundant in a union with "int"
+nightmare_alias2: TypeAlias = float | int | Literal[True, 4] | Literal["foo"]  # Y042 Type aliases should use the CamelCase naming convention  # Y030 Multiple Literal members in a union. Combine them into one, e.g. "Literal[True, 4, 'foo']".  # Y051 "Literal[4]" is redundant in a union with "int"
 DoublyNestedAlias: TypeAlias = Union[type[str], type[float] | type[bytes]]  # Y055 Multiple "type[Foo]" members in a union. Combine them into one, e.g. "type[float | bytes]".
 # typing.Type and typing_extensions.Type are intentionally excluded from Y055
 DoublyNestedAlias2: TypeAlias = Union[Type[str], typing.Type[float], Type_[bytes], typing_extensions.Type[complex]]  # Y022 Use "type[MyClass]" instead of "typing.Type[MyClass]" (PEP 585 syntax) # Y022 Use "type[MyClass]" instead of "typing_extensions.Type[MyClass]" (PEP 585 syntax)

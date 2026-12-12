@@ -41,8 +41,6 @@ stubs are never executed at runtime, types from `typing_extensions` and
 `_typeshed` can be used freely in a stubs package, even if the package does not
 have an explicit dependency on either `typing_extensions` or typeshed.
 
-Flake8-pyi's checks may produce false positives on stubs that aim to support Python 2.
-
 ## License
 
 MIT
