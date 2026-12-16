@@ -38,6 +38,11 @@ flake8-pyi uses Calendar Versioning (CalVer).
 * Y051 now also flags negative integer literals that are redundant in a union
   with `int`, e.g. `int | Literal[-1]`.
 
+### Changed Error Codes
+
+* Y062: Duplicate values inside nested `Literal` slices are now detected.
+  For example, `Literal[1, Literal[2, 1]]`.
+
 ### Other changes
 
 * Support Python 3.15.
