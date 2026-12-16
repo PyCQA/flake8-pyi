@@ -11,7 +11,7 @@ import pytest
 @pytest.mark.parametrize("path", glob.glob("tests/*.pyi"))
 def test_pyi_file(path: str) -> None:
     flags = []
-    expected_output = ""
+    expected_output_parts = []
 
     if match := re.search(r"_py3(\d+)\.pyi$", path):
         if sys.version_info < (3, int(match.group(1))):
@@ -32,7 +32,9 @@ def test_pyi_file(path: str) -> None:
         for match, next_match in zip_longest(error_codes, error_codes[1:]):
             end_pos = len(line) if next_match is None else next_match.start()
             message = line[match.end() : end_pos].strip()
-            expected_output += f"{path}:{lineno}: {match.group(1)}{message}\n"
+            expected_output_parts.append(
+                f"{path}:{lineno}: {match.group(1)}{message}\n"
+            )
 
     bad_flag_msg = (
         "--{flag} flags in test files override the .flake8 config file. "
@@ -81,4 +83,4 @@ def test_pyi_file(path: str) -> None:
         output = re.sub(":[0-9]+: ", ": ", run_result.stdout)  # ignore column numbers
         if run_result.stderr:
             output += "\n" + run_result.stderr
-        assert output == expected_output
+        assert output == "".join(expected_output_parts)
