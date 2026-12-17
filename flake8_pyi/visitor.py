@@ -1185,11 +1185,7 @@ class PyiVisitor(ast.NodeVisitor):
         node_annotation = node.annotation
         node_target = node.target
         node_value = node.value
-        var_name = (
-            node_target.id
-            if isinstance(node_target, ast.Name)
-            else ast.unparse(node_target)
-        )
+        var_name = ast.unparse(node_target)
 
         if (
             _is_Final(node_annotation)
