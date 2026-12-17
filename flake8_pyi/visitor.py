@@ -1185,17 +1185,29 @@ class PyiVisitor(ast.NodeVisitor):
         node_annotation = node.annotation
         node_target = node.target
         node_value = node.value
+        var_name = ast.unparse(node_target)
 
         if (
-            isinstance(node_annotation, ast.Subscript)
-            and isinstance(node_annotation.value, ast.Name)
-            and node_annotation.value.id == "Final"
-            and node_value is not None
-            and not (
-                isinstance(node_value, ast.Constant) and node_value.value is Ellipsis
-            )
+            _is_Final(node_annotation)
+            and isinstance(node_value, ast.Constant)
+            and node_value.value is Ellipsis
         ):
-            self.error(node, errors.Y071.format(T=ast.unparse(node_annotation.slice)))
+            self.error(node, errors.Y072.format(var_name=var_name, T=""))
+        elif (
+            isinstance(node_annotation, ast.Subscript)
+            and _is_Final(node_annotation.value)
+            and node_value is not None
+        ):
+            slice_node = node_annotation.slice
+            if isinstance(node_value, ast.Constant) and node_value.value is Ellipsis:
+                self.error(
+                    node,
+                    errors.Y072.format(
+                        var_name=var_name, T=f"[{ast.unparse(slice_node)}]"
+                    ),
+                )
+            else:
+                self.error(node, errors.Y071.format(T=ast.unparse(slice_node)))
 
         is_special_assignment = isinstance(
             node_target, ast.Name

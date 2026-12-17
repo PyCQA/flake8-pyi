@@ -58,8 +58,9 @@ field183: Final = None
 x: Final = 42
 x: Final[int]
 x: Final[int] = 42  # Y071 Use "Final" instead of "Final[int]" when a value is given
-x: Final = ...
-x: Final[int] = ...
+x: Final = ...  # Y072 "..." is redundant as a value for "Final"; write "x: Final" instead
+abc: Final[int] = ...  # Y072 "..." is redundant as a value for "Final"; write "abc: Final[int]" instead
+xyz: Final[list[str]] = ...  # Y072 "..." is redundant as a value for "Final"; write "xyz: Final[list[str]]" instead
 x: Final[str] = '42'  # Y071 Use "Final" instead of "Final[str]" when a value is given
 y1: Final[bool] = True  # Y071 Use "Final" instead of "Final[bool]" when a value is given
 y2: Final[bytes] = b"foo"  # Y071 Use "Final" instead of "Final[bytes]" when a value is given
@@ -67,6 +68,7 @@ y3: Final[float] = 1.5  # Y071 Use "Final" instead of "Final[float]" when a valu
 y4: Final[complex] = 1j  # Y071 Use "Final" instead of "Final[complex]" when a value is given
 y5: Final[builtins.int] = 42  # Y071 Use "Final" instead of "Final[builtins.int]" when a value is given
 y6: Final[list[int]] = [1, 2, 3]  # Y071 Use "Final" instead of "Final[list[int]]" when a value is given
+y7: typing.Final[int] = ...  # Y072 "..." is redundant as a value for "Final"; write "y7: Final[int]" instead
 
 class OtherT(int):
     ...
