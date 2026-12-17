@@ -59,8 +59,8 @@ x: Final = 42
 x: Final[int]
 x: Final[int] = 42  # Y071 Use "Final" instead of "Final[int]" when a value is given
 x: Final = ...  # Y072 "..." is redundant as a value for "Final"; write "x: Final" instead
-x: Final[int] = ...  # Y072 "..." is redundant as a value for "Final"; write "x: Final" instead
-xx: Final[list[str]] = ...  # Y072 "..." is redundant as a value for "Final"; write "x: Final" instead
+x: Final[int] = ...  # Y072 "..." is redundant as a value for "Final[int]"; write "x: Final" instead
+x: Final[list[str]] = ...  # Y072 "..." is redundant as a value for "Final[list[str]]"; write "x: Final" instead
 x: Final[str] = '42'  # Y071 Use "Final" instead of "Final[str]" when a value is given
 y1: Final[bool] = True  # Y071 Use "Final" instead of "Final[bool]" when a value is given
 y2: Final[bytes] = b"foo"  # Y071 Use "Final" instead of "Final[bytes]" when a value is given
