@@ -20,6 +20,11 @@ flake8-pyi uses Calendar Versioning (CalVer).
   are written in the order `complex | float | int`, from widest to narrowest.
   When `float` and `int` are combined with another type, `float` must come
   before `int`.
+* Y071: Don't specify a type when giving a default value in a `Final`
+  annotation. For example, `x: Final[int] = 42` should be written as
+  `x: Final = 42`. This applies to any type, including user-defined ones.
+* Y072: A redundant ellipsis default such as `x: Final = ...` or `x: Final[T] = ...` should be written
+  as `x: Final` instead.
 
 ### Removed Error Codes
 
@@ -38,9 +43,15 @@ flake8-pyi uses Calendar Versioning (CalVer).
 * Y051 now also flags negative integer literals that are redundant in a union
   with `int`, e.g. `int | Literal[-1]`.
 
+### Changed Error Codes
+
+* Y062: Duplicate values inside nested `Literal` slices are now detected.
+  For example, `Literal[1, Literal[2, 1]]`.
+
 ### Other changes
 
 * Support Python 3.15.
+* Drop support for Python 3.10.
 * Y026: Recommend to use `typing.TypeAlias` instead of `typing_extensions.TypeAlias`.
 
 ## 26.5.0

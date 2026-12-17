@@ -26,7 +26,7 @@ class GenericPEP695Class[T]:
     def __eq__(self, other: Any) -> bool: ...  # Y032 Prefer "object" to "Any" for the second parameter in "__eq__" methods
     def method(self) -> T: ...
     ...  # Y013 Non-empty class body must not contain "..."
-    pass  # Y012 Class body must not contain "pass"
+    pass  # Y012 Non-empty class body must not contain "pass"
     def __exit__(self, *args: Any) -> None: ...  # Y036 Badly defined __exit__ method: Star-args in an __exit__ method should be annotated with "object", not "Any"
     async def __aexit__(self) -> None: ...  # Y036 Badly defined __aexit__ method: If there are no star-args, there should be at least 3 non-keyword-only args in an __aexit__ method (excluding "self")
 

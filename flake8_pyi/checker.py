@@ -1,20 +1,16 @@
 from __future__ import annotations
 
 import ast
-import logging
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import ClassVar
+from typing import ClassVar, Final
 
 from flake8.options.manager import OptionManager
 
 from . import errors, visitor
 
-LOG = logging.getLogger("flake8.pyi")
-
-
-_TYPE_COMMENT_REGEX = re.compile(r"#\s*type:\s*(?!\s?ignore)([^#]+)(\s*#.*?)?$")
+_TYPE_COMMENT_REGEX: Final = re.compile(r"#\s*type:\s*(?!\s?ignore)([^#]+)(\s*#.*?)?$")
 
 
 def _check_for_type_comments(lines: list[str]) -> Iterator[errors.Error]:

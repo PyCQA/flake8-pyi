@@ -28,7 +28,8 @@ Y007 = "Y007 Unrecognized sys.platform check"
 Y008 = 'Y008 Unrecognized platform "{platform}"'
 Y009 = 'Y009 Empty body should contain "...", not "pass"'
 Y010 = 'Y010 Function body must contain only "..."'
-Y012 = 'Y012 Class body must not contain "pass"'
+Y011 = "Y011 Only simple default values allowed for typed arguments"
+Y012 = 'Y012 Non-empty class body must not contain "pass"'
 Y013 = 'Y013 Non-empty class body must not contain "..."'
 Y014 = "Y014 Only simple default values allowed for arguments"
 Y015 = "Y015 Only simple default values are allowed for assignments"
@@ -121,6 +122,8 @@ Y067 = 'Y067 Use "=None" instead of "Incomplete | None = None"'
 Y068 = 'Y068 Do not use "@override" in stub files.'
 Y069 = 'Y069 Use "typing_extensions.Never" instead of "{module}.NoReturn"'
 Y070 = "Y070 Enforce order of {order}"
+Y071 = 'Y071 Use "Final" instead of "Final[{T}]" when a value is given'
+Y072 = 'Y072 "..." is redundant as a value for "Final"; write "{var_name}: Final{T}" instead'
 
 Y090 = (
     'Y090 "{original}" means '

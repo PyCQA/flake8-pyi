@@ -5,10 +5,10 @@ class PassingEmptyClass:
 
 class PassingNonEmptyClass:
     x: int
-    pass  # Y012 Class body must not contain "pass"
+    pass  # Y012 Non-empty class body must not contain "pass"
 
 class PassingNonEmptyClass2:
-    pass  # Y012 Class body must not contain "pass"
+    pass  # Y012 Non-empty class body must not contain "pass"
     x: int
 
 class EllipsisNonEmptyClass:

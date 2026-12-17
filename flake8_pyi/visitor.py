@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import ast
@@ -13,7 +12,15 @@ from dataclasses import dataclass
 from functools import cached_property, partial
 from itertools import chain, groupby, zip_longest
 from keyword import iskeyword
-from typing import TYPE_CHECKING, Literal, NamedTuple, Protocol, TypeAlias, TypeGuard
+from typing import (
+    TYPE_CHECKING,
+    Final,
+    Literal,
+    NamedTuple,
+    Protocol,
+    TypeAlias,
+    TypeGuard,
+)
 
 from . import checker, errors
 from .errors import Error
@@ -50,10 +57,10 @@ def all_equal(iterable: Iterable[object]) -> bool:
     return not next(g, False)
 
 
-_MAPPING_SLICE = "KeyType, ValueType"
+_MAPPING_SLICE: Final = "KeyType, ValueType"
 
 # Y022: Use stdlib imports instead of aliases from typing/typing_extensions
-_BAD_Y022_IMPORTS: dict[str, tuple[str, str | None]] = {
+_BAD_Y022_IMPORTS: Final[dict[str, tuple[str, str | None]]] = {
     # Aliases for collections
     "Counter": ("collections.Counter", "KeyType"),
     "Deque": ("collections.deque", "T"),
@@ -105,7 +112,7 @@ _BAD_Y022_IMPORTS: dict[str, tuple[str, str | None]] = {
 
 # Y023: Import things from typing instead of typing_extensions
 # if they're available from the typing module on 3.8+
-_BAD_TYPINGEXTENSIONS_Y023_IMPORTS = frozenset(
+_BAD_TYPINGEXTENSIONS_Y023_IMPORTS: Final = frozenset(
     {
         "Any",
         "AnyStr",
@@ -157,8 +164,8 @@ def _is_name(node: ast.AST | None, name: str) -> bool:
     return isinstance(node, ast.Name) and node.id == name
 
 
-_TYPING_MODULES = frozenset({"typing", "typing_extensions"})
-_TYPING_OR_COLLECTIONS_ABC = _TYPING_MODULES | {"collections.abc"}
+_TYPING_MODULES: Final = frozenset({"typing", "typing_extensions"})
+_TYPING_OR_COLLECTIONS_ABC: Final = _TYPING_MODULES | {"collections.abc"}
 
 
 def _is_object(node: ast.AST | None, name: str, *, from_: Container[str]) -> bool:
@@ -336,7 +343,7 @@ def _analyse_exit_method_arg(node: ast.BinOp) -> ExitArgAnalysis:
     return ExitArgAnalysis(is_union_with_None=False, non_None_part=None)
 
 
-_INPLACE_BINOP_METHODS = frozenset(
+_INPLACE_BINOP_METHODS: Final = frozenset(
     {
         "__iadd__",
         "__isub__",
@@ -538,7 +545,7 @@ def _analyse_union(members: Sequence[ast.expr]) -> UnionAnalysis:
 
 
 # Y070: unions of the numeric types must be ordered from widest to narrowest.
-_NUMERIC_ORDER = ("complex", "float", "int")
+_NUMERIC_ORDER: Final = ("complex", "float", "int")
 
 
 def _numeric_union_members(members: Sequence[ast.expr]) -> list[str]:
@@ -557,6 +564,21 @@ class TypingLiteralAnalysis(NamedTuple):
     contains_only_none: bool
 
 
+def _literal_leaf_members(member: ast.expr) -> list[ast.expr]:
+    """Return values inside `member`, unwrapping nested Literals.
+
+    PEP 586 treats ``Literal[1, Literal[2, 1]]`` as the same values as
+    ``Literal[1, 2, 1]``.
+    """
+    if not (isinstance(member, ast.Subscript) and _is_Literal(member.value)):
+        return [member]
+    inner = member.slice.elts if isinstance(member.slice, ast.Tuple) else [member.slice]
+    leaves: list[ast.expr] = []
+    for item in inner:
+        leaves.extend(_literal_leaf_members(item))
+    return leaves
+
+
 def _analyse_typing_Literal(node: ast.Subscript) -> TypingLiteralAnalysis:
     """Return a tuple providing analysis of a `typing.Literal` slice."""
 
@@ -567,7 +589,8 @@ def _analyse_typing_Literal(node: ast.Subscript) -> TypingLiteralAnalysis:
     members = node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
 
     for member in members:
-        members_by_dump[ast.dump(member)].append(member)
+        for leaf in _literal_leaf_members(member):
+            members_by_dump[ast.dump(leaf)].append(leaf)
         if _is_None(member):
             none_members.append(member)
         else:
@@ -581,7 +604,7 @@ def _analyse_typing_Literal(node: ast.Subscript) -> TypingLiteralAnalysis:
     )
 
 
-_COMMON_METACLASSES = {
+_COMMON_METACLASSES: Final = {
     "type": "builtins",
     "ABCMeta": "abc",
     "EnumMeta": "enum",
@@ -673,11 +696,11 @@ def _analyze_classdef(node: ast.ClassDef) -> EnclosingClassContext:
     return EnclosingClassContext(node=node, cls_name=node.name, bases_map=bases_map)
 
 
-_NEGATABLE_MATH_ATTRIBUTES_IN_DEFAULTS = frozenset(
+_NEGATABLE_MATH_ATTRIBUTES_IN_DEFAULTS: Final = frozenset(
     {"math.inf", "math.e", "math.pi", "math.tau"}
 )
 
-_ALLOWED_SIMPLE_NAMES_IN_DEFAULTS = frozenset({"sentinel"})
+_ALLOWED_SIMPLE_NAMES_IN_DEFAULTS: Final = frozenset({"sentinel"})
 
 
 def _is_valid_default_value_with_annotation(
@@ -891,6 +914,7 @@ class PyiVisitor(ast.NodeVisitor):
     in_function: NestingCounter
     visiting_arg: NestingCounter
     Y061_suppressed: NestingCounter
+    Y062_suppressed: NestingCounter
 
     # This is only relevant for visiting classes
     enclosing_class_ctx: EnclosingClassContext | None = None
@@ -909,6 +933,7 @@ class PyiVisitor(ast.NodeVisitor):
         self.in_function = NestingCounter()
         self.visiting_arg = NestingCounter()
         self.Y061_suppressed = NestingCounter()
+        self.Y062_suppressed = NestingCounter()
 
     def __repr__(self) -> str:
         return f"{self.__class__.__name__}(filename={self.filename!r})"
@@ -1139,14 +1164,14 @@ class PyiVisitor(ast.NodeVisitor):
         else:
             self.generic_visit(node)
 
-    _Y042_REGEX = re.compile(r"^_?[a-z]")
+    _Y042_REGEX: Final = re.compile(r"^_?[a-z]")
 
     # Y043: Error for alias names in "T"
     # (plus possibly a single digit afterwards), but only if:
     #
     # - The name starts with "_"
     # - The penultimate character in the name is an ASCII-lowercase letter
-    _Y043_REGEX = re.compile(r"^_.*[a-z]T\d?$")
+    _Y043_REGEX: Final = re.compile(r"^_.*[a-z]T\d?$")
 
     def _check_typealias(self, node: _TypeAliasNodeType, alias_name: str) -> None:
         if alias_name.startswith("_"):
@@ -1160,6 +1185,29 @@ class PyiVisitor(ast.NodeVisitor):
         node_annotation = node.annotation
         node_target = node.target
         node_value = node.value
+        var_name = ast.unparse(node_target)
+
+        if (
+            _is_Final(node_annotation)
+            and isinstance(node_value, ast.Constant)
+            and node_value.value is Ellipsis
+        ):
+            self.error(node, errors.Y072.format(var_name=var_name, T=""))
+        elif (
+            isinstance(node_annotation, ast.Subscript)
+            and _is_Final(node_annotation.value)
+            and node_value is not None
+        ):
+            slice_node = node_annotation.slice
+            if isinstance(node_value, ast.Constant) and node_value.value is Ellipsis:
+                self.error(
+                    node,
+                    errors.Y072.format(
+                        var_name=var_name, T=f"[{ast.unparse(slice_node)}]"
+                    ),
+                )
+            else:
+                self.error(node, errors.Y071.format(T=ast.unparse(slice_node)))
 
         is_special_assignment = isinstance(
             node_target, ast.Name
@@ -1392,12 +1440,13 @@ class PyiVisitor(ast.NodeVisitor):
         analysis = _analyse_typing_Literal(node)
 
         Y062_encountered = False
-        for member_list in analysis.members_by_dump.values():
-            if len(member_list) > 1 and not _is_None(member_list[0]):
-                Y062_encountered = True
-                self.error(
-                    member_list[1], errors.Y062.format(ast.unparse(member_list[1]))
-                )
+        if not self.Y062_suppressed.active:
+            for member_list in analysis.members_by_dump.values():
+                if len(member_list) > 1 and not _is_None(member_list[0]):
+                    Y062_encountered = True
+                    self.error(
+                        member_list[1], errors.Y062.format(ast.unparse(member_list[1]))
+                    )
 
         if not Y062_encountered and not self.Y061_suppressed.active:
             if analysis.contains_only_none:
@@ -1414,7 +1463,15 @@ class PyiVisitor(ast.NodeVisitor):
                 )
 
         with self.long_strings_allowed.enabled():
-            self.visit(node.slice)
+            elements = (
+                node.slice.elts if isinstance(node.slice, ast.Tuple) else [node.slice]
+            )
+            for element in elements:
+                if isinstance(element, ast.Subscript) and _is_Literal(element.value):
+                    with self.Y062_suppressed.enabled():
+                        self.visit(element)
+                else:
+                    self.visit(element)
 
     def _visit_slice_tuple(self, node: ast.Tuple, parent: str | None) -> None:
         if parent == "Union":
@@ -1628,7 +1685,7 @@ class PyiVisitor(ast.NodeVisitor):
         for statement in node.body:
             match statement:
                 case ast.Pass():
-                    # "pass" should not used in class body
+                    # "pass" should not used in non-empty class body
                     self.error(statement, errors.Y012)
                 case ast.Expr(value=ast.Constant(value)) if value is ...:
                     # "..." should not be used in non-empty class body
