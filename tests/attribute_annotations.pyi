@@ -68,6 +68,7 @@ y3: Final[float] = 1.5  # Y071 Use "Final" instead of "Final[float]" when a valu
 y4: Final[complex] = 1j  # Y071 Use "Final" instead of "Final[complex]" when a value is given
 y5: Final[builtins.int] = 42  # Y071 Use "Final" instead of "Final[builtins.int]" when a value is given
 y6: Final[list[int]] = [1, 2, 3]  # Y071 Use "Final" instead of "Final[list[int]]" when a value is given
+y7: typing.Final[int] = ...  # Y072 "..." is redundant as a value for "Final[int]"; write "x: Final" instead
 
 class OtherT(int):
     ...
