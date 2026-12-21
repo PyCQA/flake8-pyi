@@ -70,7 +70,7 @@ class OtherT(int):
 y7: Final[OtherT] = 5  # Y071 Use "Final" instead of "Final[OtherT]" when a value is given
 y8: Final[OtherT]
 
-
+field222: list[int] = [100000000000000000000000000000]  # Y054 Numeric literals with a string representation >10 characters long are not permitted
 field26: int = 0xFFFFFFFFF  # Y054 Numeric literals with a string representation >10 characters long are not permitted
 field27: int = 12345678901  # Y054 Numeric literals with a string representation >10 characters long are not permitted
 field28: int = -0xFFFFFFFFF  # Y054 Numeric literals with a string representation >10 characters long are not permitted
