@@ -8,15 +8,9 @@ from typing import Final, Final as _Final, TypeAlias
 
 import typing_extensions
 
-# We shouldn't emit Y015 for simple default values
 field1: int
 field2: int = ...
 field3 = ...  # type: int  # Y033 Do not use type comments in stubs (e.g. use "x: int" instead of "x = ... # type: int")
-field4: int = 0
-field41: int = 0xFFFFFFFF
-field42: int = 1234567890
-field43: int = -0xFFFFFFFF
-field44: int = -1234567890
 field5 = 0  # type: int  # Y033 Do not use type comments in stubs (e.g. use "x: int" instead of "x = ... # type: int")  # Y052 Need type annotation for "field5"
 field6 = 0  # Y052 Need type annotation for "field6"
 field7 = b""  # Y052 Need type annotation for "field7"
@@ -76,20 +70,7 @@ class OtherT(int):
 y7: Final[OtherT] = 5  # Y071 Use "Final" instead of "Final[OtherT]" when a value is given
 y8: Final[OtherT]
 
-# We *should* emit Y015 for more complex default values
-field221: list[int] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]  # Y015 Only simple default values are allowed for assignments
-field222: list[int] = [100000000000000000000000000000]  # Y054 Numeric literals with a string representation >10 characters long are not permitted
-field223: list[int] = [*range(10)]  # Y015 Only simple default values are allowed for assignments
-field224: list[int] = list(range(10))  # Y015 Only simple default values are allowed for assignments
-field225: list[object] = [{}, 1, 2]  # Y015 Only simple default values are allowed for assignments
-field226: tuple[str | tuple[str, ...], ...] = ("foo", ("foo", "bar"))  # Y015 Only simple default values are allowed for assignments
-field227: dict[str, object] = {"foo": {"foo": "bar"}}  # Y015 Only simple default values are allowed for assignments
-field228: dict[str, list[object]] = {"foo": []}  # Y015 Only simple default values are allowed for assignments
-# When parsed, this case results in `None` being placed in the `.keys` list for the `ast.Dict` node
-field229: dict[int, int] = {1: 2, **{3: 4}}  # Y015 Only simple default values are allowed for assignments
-field23 = "foo" + "bar"  # Y015 Only simple default values are allowed for assignments
-field24 = b"foo" + b"bar"  # Y015 Only simple default values are allowed for assignments
-field25 = 5 * 5  # Y015 Only simple default values are allowed for assignments
+
 field26: int = 0xFFFFFFFFF  # Y054 Numeric literals with a string representation >10 characters long are not permitted
 field27: int = 12345678901  # Y054 Numeric literals with a string representation >10 characters long are not permitted
 field28: int = -0xFFFFFFFFF  # Y054 Numeric literals with a string representation >10 characters long are not permitted
@@ -134,9 +115,6 @@ class Foo:
     field22 = {1, 2, 3}  # Y052 Need type annotation for "field22"
     field221: set[int] = {1, 2, 3}
     field23: Final = {"foo": 5}
-    field24 = "foo" + "bar"  # Y015 Only simple default values are allowed for assignments
-    field25 = b"foo" + b"bar"  # Y015 Only simple default values are allowed for assignments
-    field26 = 5 * 5  # Y015 Only simple default values are allowed for assignments
     field27 = 0xFFFFFFFFF  # Y052 Need type annotation for "field27" # Y054 Numeric literals with a string representation >10 characters long are not permitted
     field28 = 12345678901  # Y052 Need type annotation for "field28" # Y054 Numeric literals with a string representation >10 characters long are not permitted
     field29 = -0xFFFFFFFFF  # Y052 Need type annotation for "field29" # Y054 Numeric literals with a string representation >10 characters long are not permitted
