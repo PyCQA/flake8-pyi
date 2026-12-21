@@ -25,9 +25,8 @@ The following warnings are currently emitted by default:
 | <a id="Y008" href="#Y008">Y008</a> | Unrecognized platform in a `sys.platform` check. To prevent you from typos, we warn if you use a platform name outside a small set of known platforms (e.g. `"linux"` and `"win32"`). | Correctness
 | <a id="Y009" href="#Y009">Y009</a> | Empty class or function body should contain `...`, not `pass`. | Style
 | <a id="Y010" href="#Y010">Y010</a> | Function body must contain only `...`. Stub files are never executed at runtime, so function bodies should be empty. | Understanding stubs
-| <a id="Y011" href="#Y011">Y011</a> | Only simple default values (`int`, `float`, `complex`, `bytes`, `str`, `bool`, `None`, `...`, or simple container literals) are allowed for typed function arguments. Type checkers ignore the default value, so the default value is not useful information for type-checking, but it may be useful information for other users of stubs such as IDEs. If you're writing a stub for a function that has a more complex default value, use `...` instead of trying to reproduce the runtime default exactly in the stub. Also use `...` for very long numbers, very long strings, very long bytes, or defaults that vary according to the machine Python is being run on. | Style
 | <a id="Y012" href="#Y012">Y012</a> | Non-empty сlass body must not contain `pass`. | Style
-| <a id="Y013" href="#Y013">Y013</a> | Non-empty class body must not contain `...`. | Redundant codee
+| <a id="Y013" href="#Y013">Y013</a> | Non-empty class body must not contain `...`. | Redundant code
 | <a id="Y016" href="#Y016">Y016</a> | Unions shouldn't contain duplicates, e.g. `str \| str` is not allowed. | Redundant code
 | <a id="Y017" href="#Y017">Y017</a> | Stubs should not contain assignments with multiple targets or non-name targets. E.g. `T, S = TypeVar("T"), TypeVar("S")` is disallowed, as is `foo.bar = TypeVar("T")`. | Style
 | <a id="Y018" href="#Y018">Y018</a> | A private `TypeVar` should be used at least once in the file in which it is defined. | Redundant code
