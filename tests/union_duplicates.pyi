@@ -69,6 +69,8 @@ def three(arg: Literal["foo", 5] | builtins.int | Literal[9, "bar"]) -> None: ..
 
 class Four:
     var: builtins.bool | Literal[True]  # Y051 "Literal[True]" is redundant in a union with "bool"
+    case_with_int_true: int | Literal[True]  # Y051 "Literal[True]" is redundant is a union with "int"
+    case_with_int_false: int | Literal[False]  # Y051 "Literal[False]" is redundant is a union with "int"
 
 def five(arg: int | Literal[-1]) -> None: ...  # Y051 "Literal[-1]" is redundant in a union with "int"
 Six: TypeAlias = Union[Literal[-5], builtins.int]  # Y051 "Literal[-5]" is redundant in a union with "int"
