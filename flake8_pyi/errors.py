@@ -118,7 +118,7 @@ Y066 = (
 Y067 = 'Y067 Use "=None" instead of "Incomplete | None = None"'
 Y068 = 'Y068 Do not use "@override" in stub files.'
 Y069 = 'Y069 Use "typing_extensions.Never" instead of "{module}.NoReturn"'
-Y070 = "Y070 Enforce order of {order}"
+Y070 = 'Y070 Enforce order of "{order}"'
 Y071 = 'Y071 Use "Final" instead of "Final[{T}]" when a value is given'
 Y072 = 'Y072 "..." is redundant as a value for "Final"; write "{var_name}: Final{T}" instead'
 
