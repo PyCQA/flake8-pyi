@@ -33,7 +33,9 @@ flake8-pyi uses Calendar Versioning (CalVer).
 * Y041: Removed Y041. The rule no longer reports numeric unions as redundant.
 * Y011: This rule required that annotated function arguments may only have
   simple default values. The check was overly restrictive and often flagged
-  useful defaults. `Y014` and `Y015` removed also.
+  useful defaults.
+* Y014: Removed. This rule was basically a variant of Y011.
+* Y015: Removed. This rule was basically a variant of Y011.
 
 ### Bugfixes
 
