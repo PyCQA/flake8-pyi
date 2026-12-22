@@ -1009,8 +1009,6 @@ class PyiVisitor(ast.NodeVisitor):
             # Annoying special-casing to exclude enums from Y052
             if not self.visiting_enum_class:
                 self.error(node, errors.Y052.format(variable=target_name))
-        else:
-            self.error(node, errors.Y015)
 
     def visit_Assign(self, node: ast.Assign) -> None:
         if self.in_function.active:
@@ -1253,9 +1251,6 @@ class PyiVisitor(ast.NodeVisitor):
             node_value, (ast.Attribute, ast.Name)
         ):
             return
-
-        if node_value and not _is_valid_default_value_with_annotation(node_value):
-            self.error(node, errors.Y015)
 
     if sys.version_info >= (3, 12):
 
@@ -2153,10 +2148,6 @@ class PyiVisitor(ast.NodeVisitor):
         if default is not None:
             with self.string_literals_allowed.enabled():
                 self.visit(default)
-        if default is not None and not _is_valid_default_value_with_annotation(default):
-            self.error(
-                default, (errors.Y014 if arg.annotation is None else errors.Y011)
-            )
         if _is_IncompleteOrNone(arg.annotation) and _is_None(default):
             self.error(arg, errors.Y067)
 
