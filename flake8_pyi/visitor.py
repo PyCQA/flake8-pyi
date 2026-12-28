@@ -1392,7 +1392,13 @@ class PyiVisitor(ast.NodeVisitor):
             present = set(names)
             expected_order = [name for name in _NUMERIC_ORDER if name in present]
             if len(expected_order) > 1 and names != expected_order:
-                self.error(node, errors.Y070.format(order=" | ".join(expected_order)))
+                self.error(
+                    node,
+                    errors.Y070.format(
+                        expected_order=" | ".join(expected_order),
+                        original_order=" | ".join(names),
+                    ),
+                )
 
         # Do not call generic_visit(node),
         # that would call this method again unnecessarily
