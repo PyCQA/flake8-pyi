@@ -81,3 +81,7 @@ nightmare_alias2: TypeAlias = float | int | Literal[True, 4] | Literal["foo"]  #
 DoublyNestedAlias: TypeAlias = Union[type[str], type[float] | type[bytes]]  # Y055 Multiple "type[Foo]" members in a union. Combine them into one, e.g. "type[float | bytes]".
 # typing.Type and typing_extensions.Type are intentionally excluded from Y055
 DoublyNestedAlias2: TypeAlias = Union[Type[str], typing.Type[float], Type_[bytes], typing_extensions.Type[complex]]  # Y022 Use "type[MyClass]" instead of "typing.Type[MyClass]" (PEP 585 syntax) # Y022 Use "type[MyClass]" instead of "typing_extensions.Type[MyClass]" (PEP 585 syntax)
+
+grouped: str | (bytes | str)  # Y016 Duplicate union member "str"
+both_sides: (bytes | str) | (int | (str | bytes))  # Y016 Duplicate union member "str"  # Y016 Duplicate union member "bytes"
+inside_container: str | list[bytes | str]

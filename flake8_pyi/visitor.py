@@ -777,20 +777,22 @@ def _is_valid_default_value_with_annotation(
             return False
 
 
-def _is_valid_pep_604_union_member(node: ast.expr) -> bool:
-    return _is_None(node) or isinstance(node, (ast.Name, ast.Attribute, ast.Subscript))
+def _pep_604_union_members(node: ast.BinOp) -> Iterator[ast.expr]:
+    """Yield union members in source order, including parenthesized right operands."""
+    pending: list[ast.expr] = [node]
+    while pending:
+        member = pending.pop()
+        if _is_union(member):
+            pending.extend((member.right, member.left))
+        else:
+            yield member
 
 
 def _is_valid_pep_604_union(node: ast.expr) -> TypeGuard[ast.BinOp]:
     """Does `node` represent a valid PEP-604 union (e.g. `int | str`)?"""
-    return (
-        isinstance(node, ast.BinOp)
-        and isinstance(node.op, ast.BitOr)
-        and (
-            _is_valid_pep_604_union_member(node.left)
-            or _is_valid_pep_604_union(node.left)
-        )
-        and _is_valid_pep_604_union_member(node.right)
+    return _is_union(node) and all(
+        _is_None(member) or isinstance(member, (ast.Name, ast.Attribute, ast.Subscript))
+        for member in _pep_604_union_members(node)
     )
 
 
@@ -1376,16 +1378,7 @@ class PyiVisitor(ast.NodeVisitor):
             self.generic_visit(node)
             return
 
-        # str|int|None parses as BinOp(BinOp(str, |, int), |, None)
-        current: ast.expr = node
-        members: list[ast.expr] = []
-        while isinstance(current, ast.BinOp) and isinstance(current.op, ast.BitOr):
-            members.append(current.right)
-            current = current.left
-
-        members.append(current)
-        members.reverse()
-
+        members = list(_pep_604_union_members(node))
         names = _numeric_union_members(members)
 
         if len(set(names)) == len(names):
