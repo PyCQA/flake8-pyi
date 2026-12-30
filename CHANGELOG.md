@@ -44,6 +44,8 @@ flake8-pyi uses Calendar Versioning (CalVer).
   `if sys.version_info >= (3, 15) and (sys.platform == "win32" or sys.platform == "linux")`.
 * Y051 now also flags negative integer literals that are redundant in a union
   with `int`, e.g. `int | Literal[-1]`.
+* Y091 now checks the first positional-or-keyword parameter after `/` in
+  protocol methods, e.g. `value` in `def write(self, /, value: str) -> None: ...`.
 
 ### Changed Error Codes
 
