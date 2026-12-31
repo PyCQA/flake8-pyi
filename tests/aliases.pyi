@@ -90,3 +90,5 @@ _: TypeAlias = str | int
 
 class FooEnum(enum.Enum):
     BAR = None  # shouldn't emit Y026 because it's an assignment in an enum class
+
+Grouped = str | (int | None)  # Y026 Use typing.TypeAlias for type aliases, e.g. "Grouped: TypeAlias = str | (int | None)"

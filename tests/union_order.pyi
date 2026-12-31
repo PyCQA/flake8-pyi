@@ -32,3 +32,5 @@ bad7: int | float  # Y070 Use "float | int" instead of "int | float"
 
 good: str | complex | float | int
 is_too_good: str | float | int
+
+grouped: int | (str | float)  # Y070 Use "float | int" instead of "int | float"

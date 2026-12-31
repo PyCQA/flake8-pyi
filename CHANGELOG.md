@@ -39,6 +39,9 @@ flake8-pyi uses Calendar Versioning (CalVer).
 
 ### Bugfixes
 
+* Check both sides of parenthesized `|` unions. For example, Y016 now
+  detects the duplicate `str` in `str | (int | str)`.
+
 * Y002 no longer flags nested `and`/`or` combinations of `sys.version_info` and
   `sys.platform` checks, e.g.
   `if sys.version_info >= (3, 15) and (sys.platform == "win32" or sys.platform == "linux")`.
