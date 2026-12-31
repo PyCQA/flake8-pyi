@@ -2047,10 +2047,10 @@ class PyiVisitor(ast.NodeVisitor):
         node: ast.FunctionDef | ast.AsyncFunctionDef,
         decorator_names: Container[str],
     ) -> None:
-        if "staticmethod" in decorator_names:
-            relevant_params = node.args.args
-        else:
-            relevant_params = node.args.args[1:]  # exclude "self"
+        relevant_params = node.args.args
+        # With a slash, self or cls is already in posonlyargs.
+        if "staticmethod" not in decorator_names and not node.args.posonlyargs:
+            relevant_params = relevant_params[1:]
         for pos_or_kw in relevant_params:
             if pos_or_kw.arg.startswith("__"):
                 continue

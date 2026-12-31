@@ -12,3 +12,7 @@ class P(Protocol):
     def method6(self, __arg: int) -> None: ...  # Y063 Use PEP-570 syntax to indicate positional-only arguments
     @staticmethod
     def smethod1(arg: int) -> None: ...  # Y091 Argument "arg" to protocol method "smethod1" should probably not be positional-or-keyword. Make it positional-only, since usually you don't want to mandate a specific argument name
+    def method7(self, /, arg: int) -> None: ...  # Y091 Argument "arg" to protocol method "method7" should probably not be positional-or-keyword. Make it positional-only, since usually you don't want to mandate a specific argument name
+    @classmethod
+    def cmethod(cls, key: int, /, value: str) -> None: ...  # Y091 Argument "value" to protocol method "cmethod" should probably not be positional-or-keyword. Make it positional-only, since usually you don't want to mandate a specific argument name
+    async def method8(self, /, *, arg: int) -> None: ...
