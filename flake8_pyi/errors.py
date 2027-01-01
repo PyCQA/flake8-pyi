@@ -121,7 +121,10 @@ Y069 = 'Y069 Use "typing_extensions.Never" instead of "{module}.NoReturn"'
 Y070 = 'Y070 Use "{expected_order}" instead of "{original_order}"'
 Y071 = 'Y071 Use "Final" instead of "Final[{T}]" when a value is given'
 Y072 = 'Y072 "..." is redundant as a value for "Final"; write "{var_name}: Final{T}" instead'
-
+Y073 = (
+    'Y073 Return type "None" in a protocol method is usually too restrictive. '
+    'Use "object" instead if the return value is ignored'
+)
 Y090 = (
     'Y090 "{original}" means '
     '"a tuple of length 1, in which the sole element is of type {typ!r}". '

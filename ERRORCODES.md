@@ -81,6 +81,7 @@ The following warnings are currently emitted by default:
 | <a id="Y070" href="#Y070">Y070</a> | Unions of the numeric types `complex`, `float` and `int` should be written in the order `complex \| float \| int`, from widest to narrowest. If `float` and `int` appear in a union together with some other type, `float` should come before `int`. | Style
 | <a id="Y071" href="#Y071">Y071</a> | Don't specify a type when giving a default value in a `Final` annotation. For example, use `x: Final = 42` instead of `x: Final[int] = 42`. This applies to any type, including user-defined ones. | Style
 | <a id="Y072" href="#Y072">Y072</a> | A redundant ellipsis default such as `x: Final = ...` or `x: Final[T] = ...` should be written as `x: Final` instead. | Style
+| <a id="Y073" href="#Y073">Y073</a> | Protocol methods should not be annotated as returning `None`, since `None` means "the caller should not use the return value", yet it forces every implementation to return `None`. If the return value is genuinely ignored, annotate the method as returning `object` instead. Dunder methods (e.g. `__init__`) are exempt, as they are expected to return `None`. | Correctness
 
 ## Warnings disabled by default
 

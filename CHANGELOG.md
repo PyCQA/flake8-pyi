@@ -25,6 +25,10 @@ flake8-pyi uses Calendar Versioning (CalVer).
   `x: Final = 42`. This applies to any type, including user-defined ones.
 * Y072: A redundant ellipsis default such as `x: Final = ...` or `x: Final[T] = ...` should be written
   as `x: Final` instead.
+* Y073: Protocol methods annotated as returning `None` are usually too
+  restrictive, as `None` forces every implementation to return `None`. If the
+  return value is not meant to be used, annotate the method as returning
+  `object` instead.
 
 ### Removed Error Codes
 
