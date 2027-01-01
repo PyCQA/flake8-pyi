@@ -2058,6 +2058,20 @@ class PyiVisitor(ast.NodeVisitor):
                 pos_or_kw, errors.Y091.format(arg=pos_or_kw.arg, method=node.name)
             )
 
+    def check_protocol_none_return(
+        self, node: ast.FunctionDef | ast.AsyncFunctionDef
+    ) -> None:
+        if self.in_function.active:
+            # Nested functions are not protocol methods.
+            return
+        if node.name.startswith("__") and node.name.endswith("__"):
+            # Dunder methods such as __init__ or __setitem__ are expected to
+            # return None, so don't flag them.
+            return
+        returns = node.returns
+        if returns is not None and _is_None(returns):
+            self.error(returns, errors.Y073)
+
     def check_for_override(self, node: ast.FunctionDef | ast.AsyncFunctionDef) -> None:
         for deco in node.decorator_list:
             if _is_override(deco):
@@ -2122,6 +2136,7 @@ class PyiVisitor(ast.NodeVisitor):
             self.check_self_typevars(node, decorator_names)
             if self.enclosing_class_ctx.is_protocol_class:
                 self.check_protocol_param_kinds(node, decorator_names)
+                self.check_protocol_none_return(node)
             self.check_for_override(node)
 
     def visit_arg(self, node: ast.arg) -> None:
